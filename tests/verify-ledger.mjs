@@ -3,7 +3,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const html = readFileSync(process.argv[2] ?? "output/ledger/examples/ledger.html", "utf8");
-assert.match(html, /<title>CREASE · 项目台账<\/title>/);
+if (html.includes('data-start="purchase"')) {
+  assert.match(html, /<title>CREASE · 采购单录入<\/title>/);
+  for (const title of ["提交采购单", "费用对账", "门店周排班", "项目台账"]) assert.ok(html.includes(title), title);
+} else assert.match(html, /<title>CREASE · 项目台账<\/title>/);
 assert.match(html, /<script\b[^>]*type="module"/);
 assert.match(html, /<style\b/);
 assert.match(html, /纸桥地图/);

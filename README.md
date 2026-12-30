@@ -13,9 +13,21 @@
 | 本地入口 | 适合核对 |
 | --- | --- |
 | /examples/theme.html | [最小示例](examples/theme.tsx) 的材质、字体、明暗切换和表单。设计语言页的“复制完整主题”只复制 [主题 CSS](src/theme/crease.css) |
+| /examples/store.html | [门店运营](examples/store/workbench.tsx) 的采购录入、费用对账、人员周排班与项目台账切换 |
 | /examples/ledger.html | [高密度项目台账](examples/ledger/main.tsx) 的异常比对、连续复核、批量分派和键盘操作 |
 | /examples/library.html | [组件库](examples/library.tsx) 的壳、控件和局部交互。管理后台演示列表与详情的跨页恢复，其他场景按需接入 |
 | / | 三组参考研究与原主题的比例、构图和光影。工作页按任务安排信息顺序 |
+
+## 门店运营工作台
+
+组件库导航中选择「门店运营」，或直接打开 `/examples/store.html`。运行 `npm run export:store` 后双击 `output/store/examples/store.html`，无需启动服务。桌面左栏、手机顶栏可切换四个场景。各场景可用 `#purchase`、`#bills`、`#roster`、`#ledger` 直达。旧台账和管理后台的入口不变。
+
+- 在采购单定位第 15 行，数量改为 1，合计变为 1,305.00 元。用 A01 至 A15 编码加行，Tab 切格，Enter 连续录入。暂存后可重新打开同一文件选择「恢复暂存」。模拟提交会清空这份暂存并锁定当前单据。
+- 在对账页按上下键选行，核对仓储费差额后标记原因。「下一处」定位未匹配的包装费，选择补录账单 S06 再确认。可撤销标记或取消匹配。
+- 在排班页用方向键移到目标格，选择早班、晚班或休息，或与同日其他店员交换班次。周五选店员09补早班，缺口变为 0。撤销仅影响当前周。
+- 使用本地虚构数据。四场景内切换保留编辑进度，刷新或退出工作台后仅保留主动暂存的采购单和台账个人视图。详见[工作台边界](design/ASSETS.md#门店运营工作台)。
+
+用 `node --test tests/*.test.mjs` 检查数据规则，导出后运行 `node tests/verify-ledger.mjs output/store/examples/store.html` 检查入口、字体与离线资源。
 
 ## 高密度项目台账
 

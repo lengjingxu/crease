@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { createRoot } from "react-dom/client";
+import type { ShellProps } from "../store/workbench";
 import {
   ChevronDown,
   ChevronLeft,
@@ -60,7 +60,7 @@ function readViews(): Saved {
 function start(): View {
   if (history.state?.ledger) return history.state.ledger;
   const saved = readViews();
-  if (hash()) return { ...initial, q: all, item: hash() };
+  if (/^P-\d+$/.test(hash())) return { ...initial, q: all, item: hash() };
   return saved.defaultName ? { ...initial, q: saved.views[saved.defaultName] } : initial;
 }
 function Choice({
@@ -86,12 +86,11 @@ function Choice({
     </label>
   );
 }
-function App() {
+export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
   const [rows, setRows] = useState(samples);
   const [view, setView] = useState(start);
   const [saved, setSaved] = useState(readViews);
   const [width, setWidth] = useState(innerWidth);
-  const [dark, setDark] = useState(false);
 
   const [modal, setModal] = useState<Modal>();
   const [target, setTarget] = useState<Project>();
@@ -144,7 +143,7 @@ function App() {
   // One entry for the list, one for the entire review sequence.
   function route(next: View, at: Position, push = false) {
     const write = push ? "pushState" : "replaceState";
-    history[write]({ ledger: next, pos: at }, "", next.item ? "#" + next.item : "#");
+    history[write]({ ledger: next, pos: at }, "", next.item ? "#" + next.item : "#ledger");
     pos.current = at;
     setView(next);
     setDraft("");
@@ -188,7 +187,9 @@ function App() {
   }, [view, rows, overlay]);
   useEffect(() => {
     const resize = () => setWidth(innerWidth);
+    resize();
     function pop() {
+      if (hash() && hash() !== "ledger" && !/^P-\d+$/.test(hash())) return;
       const v: View = history.state?.ledger ?? start();
       if (returning.current) {
         returning.current = false;
@@ -214,8 +215,13 @@ function App() {
     };
   }, [draft, item, q]);
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", dark);
-  }, [dark]);
+    // A scene switch resumes the in-memory project without backing into another scene.
+    if (view.item && hash() === "ledger") {
+      const resumed = { ...view, back: false };
+      history.replaceState({ ledger: resumed, pos: position(view.item) }, "", "#" + view.item);
+      setView(resumed);
+    }
+  }, []);
   useEffect(() => {
     document.title = (active ? active.name + " · " : "") + "项目台账 · CREASE";
     if (item && !active) {
@@ -267,7 +273,7 @@ function App() {
     route({ ...view, page, item: id, back: !active || view.back }, position(id, col), !active);
   }
   function close() {
-    if (view.back) {
+    if (view.back && hash() === item) {
       history.back();
       return;
     }
@@ -406,6 +412,7 @@ function App() {
       }}
     >
       <nav className="crease-rail" inert={overlay && !!active} aria-label="台账快捷入口">
+        {nav}<hr className="w-8 my-1"/>
         {rail("全部项目", <House />, () => navigate(all), match === "全部项目")}
         {rail("我的项目", <Folder />, () => navigate({ ...all, owner: "我" }), q.owner === "我")}
         {rail("待复核异常", <ClipboardList />, () => navigate(queue), match === "待复核异常")}
@@ -416,7 +423,7 @@ function App() {
       </nav>
       <header className="crease-toolbar" inert={overlay && !!active}>
         <strong>CREASE</strong>
-        <b>项目管理</b>
+        <b>项目管理</b>{picker}
         <span className="grow" />
         {notice && (
           <div role="status" className="feedback">
@@ -875,4 +882,3 @@ function App() {
     </div>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);

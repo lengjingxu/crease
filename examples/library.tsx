@@ -56,8 +56,11 @@ import "@fontsource/outfit/latin-500.css";
 import "@fontsource/syne/latin-600.css";
 import "@/theme/crease.css";
 
+import { Workbench, inStore } from "./store/workbench";
+import storeSource from "./store/workbench.tsx?raw";
 const pages=[
  {id:"admin",label:"管理后台",icon:<LayoutDashboard className="size-4" />,Component:AdminTemplate,keywords:"项目管理 主从列表 交付计划 亚克力摘要 状态恢复 表格 数据 指标 筛选 分页 导出 项目",source:adminSource},
+ {id:"purchase",label:"门店运营",icon:<Files className="size-4" />,Component:Workbench,keywords:"项目台账 采购单录入 费用对账 门店周排班 高密度 工作台",source:storeSource},
  {id:"analytics",label:"数据分析",icon:<BarChart3 className="size-4" />,Component:AnalyticsTemplate,keywords:"增长 访问 转化 图表 报表",source:analyticsSource},
  {id:"tasks",label:"任务协作",icon:<Kanban className="size-4" />,Component:TasksTemplate,keywords:"看板 任务 协作 日程 进度",source:tasksSource},
  {id:"files",label:"文件管理",icon:<FolderOpen className="size-4" />,Component:FilesTemplate,keywords:"文件 上传 导入 下载 预览 资产",source:filesSource},
@@ -77,6 +80,8 @@ function Library(){
  const page=pages.find(p=>p.id===active)||pages[0];const Component=page.Component;
  const results=pages.filter(p=>(p.label+p.keywords).toLowerCase().includes(query.toLowerCase()));
  function navigate(id:string){location.hash=id;setSearch(false);setQuery("");if(id!=="admin")window.scrollTo({top:0,behavior:"instant"});}
+ useEffect(()=>{if(!inStore(active))document.documentElement.classList.toggle("dark",dark)},[active,dark]);
+ if(inStore(active)) return <Workbench library initialDark={dark}/>;
  return <ToastProvider><TooltipProvider><WorkspaceShell compact={page.id==="admin"} nav={pages} active={page.id} onNavigate={navigate} actions={<><Button variant="ghost" size="icon" aria-label="搜索组件与模板" onClick={()=>setSearch(true)}><Search /></Button><Button variant="outline" size="icon" aria-label="查看可复制源码" onClick={()=>{setSourceKey(page.id);setSource(true);setCopied(false);setCopyError("");}}><Code2 /></Button><Button variant="outline" size="icon" aria-label={dark?"切换浅色模式":"切换深色模式"} onClick={()=>{document.documentElement.classList.toggle("dark",!dark);setDark(!dark);}}>{dark?<Sun />:<Moon />}</Button></>}><Component key={page.id} /></WorkspaceShell>
  <Dialog open={search} onOpenChange={setSearch}><DialogContent onCloseAutoFocus={event=>{
    if(pendingSearch.current){

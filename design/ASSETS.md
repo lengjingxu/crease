@@ -15,6 +15,18 @@
 
 独立的[高密度项目台账](DENSE-WORKBENCH.md#组件与实现边界)位于 `/examples/ledger.html`。运行 `npm run export:ledger` 生成 `output/ledger/examples/ledger.html`，不覆盖组件库单文件。
 
+## 门店运营工作台
+
+[工作台](../examples/store/workbench.tsx) 复用台账工作区和唯一主题。组件库从 `/examples/library.html#purchase` 进入，独立入口为 [store.html](../examples/store.html)。React Activity 保留场景组件状态，浏览器历史记录场景入口，已隐藏场景的副作用暂停。导出命令 `npm run export:store` 单独写入 `output/store/`。
+
+| 示例 | 本地实现 | 接入业务时补齐 |
+| --- | --- | --- |
+| [采购录入](../examples/store/purchase.tsx) | 商品编码、整数数量、分单位金额、定位错误、单份本地暂存和模拟提交 | 商品与供应商目录、草稿隔离、服务端校验和幂等提交 |
+| [费用对账](../examples/store/bills.tsx) | 固定门店、供应商和月份，按状态或关键词筛选。差额按供应商减内部金额计算，标记保留原金额，补录候选另计 | 账单导入、候选查询、审批和纠错留痕 |
+| [周排班](../examples/store/roster.tsx) | 同人同日一个班次。分早晚班计算全店缺口，超排不抵另一班缺口。按周保留撤销栈 | 可用性、资格、工时和休息规则校验、并发和发布 |
+
+[样本和计算](../examples/store/data.ts) 不请求外部服务。手机收起采购单头，按条展示商品和两侧账单，排班可选一天操作。桌面保留完整七列。
+
 ## 项目管理工作页
 
 打开 `/examples/library.html#admin`。预算和项目数统计所有记录，搜索、筛选及排序作用于列表，CSV 导出当前条件下的全部页。批量模式的全选只选当前页，已选数量跨页累计，退出批量模式清空选择。删除前确认名称和数量。

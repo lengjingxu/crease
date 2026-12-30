@@ -5,7 +5,7 @@
 ## 接手顺序与当前基线
 
 1. 本仓库先读 [AGENTS.md](AGENTS.md)。新项目先按 [产品页面与任务流程](#产品页面与任务流程) 填 [接入模板](design/PROJECT.md)，查 [资产边界](design/ASSETS.md#能力边界)，再按 [新项目接入](#新项目接入) 实现，依 [验收清单](design/ACCEPTANCE.md) 记录结果。
-2. /examples/library.html 提供十一个场景的局部实现。/examples/theme.html 验证最小主题接入。根入口用于比较参考稿构图与细节。
+2. /examples/library.html 提供组件与场景示例。通过「门店运营」进入[高密度工作台](design/ASSETS.md#门店运营工作台)。/examples/theme.html 验证最小主题接入。根入口用于比较参考稿构图与细节。
 3. 在修改前后用同页面、同视口、同明暗模式、同交互状态作对照；比较动画时暂停到可复现相位。保留本次相关截图与实际行为结果。
 4. 参数与实现不一致时，先检查下表对应源码，说明差异并同步修正文档；不要把旧文案当成已实现功能。用户新反馈优先于历史研究档案。
 
@@ -29,7 +29,7 @@
 | examples/theme.html | 独立入口，运行后访问 /examples/theme.html |
 | design.md | 本仓库与新项目的设计规则、实现流程和验收标准 |
 | AGENTS.md | 本仓库 Agent 的读取顺序、完成标准与提交流程 |
-| design/ASSETS.md | 十一个模板、组件 API、复制依赖与动态形象规范 |
+| design/ASSETS.md | 模板、组件 API、复制依赖与动态形象规范 |
 | design/INTERACTION.md | 交互原则：动效令牌、22 条交互规则与代码落点（提炼自 vibedesign.tips 全站研究） |
 | design/DENSE-WORKBENCH.md | 桌面业务列表的密度、字段预算、连续处理与验收目标 |
 | design/PROJECT.md | 目标项目的接入记录与 Agent 指令片段 |
