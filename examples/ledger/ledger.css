@@ -53,7 +53,10 @@
 .ledger-grid { table-layout: fixed; border-collapse: separate; border-spacing: 0; line-height: 24px; }
 .ledger-grid :is(td, th) { padding: 0 8px; height: var(--row); background: var(--surface); box-shadow: inset 0 -1px var(--border); vertical-align: middle; }
 .ledger-grid tr { --surface: var(--background); cursor: pointer; }
-.ledger-grid tbody tr:hover { --surface: var(--secondary); }
+@media (hover: hover) and (pointer: fine) {
+  .ledger-grid tbody tr:hover { --surface: var(--secondary); }
+  .ledger-grid th button:hover:not(:disabled), .ledger :is(header, nav) button:hover:not(:disabled) { background-color: var(--accent); color: var(--accent-foreground); }
+}
 .ledger-grid tr[data-checked="true"] { --surface: color-mix(in srgb, var(--secondary) 80%, var(--input)); }
 .ledger-grid tr[data-current="true"] { --surface: var(--accent); }
 .ledger-grid tr[data-current="true"] td:first-child { box-shadow: inset 4px 0 var(--signal), inset 0 -1px var(--border); }
@@ -66,8 +69,6 @@
 .ledger-grid :is(td, th):nth-child(3) { left: 140px; }
 .ledger-grid :is(td, th):last-child { right: 0; text-align: center; }
 .ledger-grid :is([role="checkbox"],.project,th button) { min-height: var(--hit); min-width: var(--hit); border-radius: 4px; vertical-align: middle; }
-.ledger-grid button:not([role="checkbox"]):hover:not(:disabled),
-.ledger :is(header, footer, nav, .mobile-scope) button:hover:not(:disabled) { background-color: var(--accent); color: var(--accent-foreground); }
 .ledger-grid [role="checkbox"] { border: 0; background: transparent; box-shadow: none; translate: none; position: relative; }
 .ledger-grid [role="checkbox"]::before { content: ""; position: absolute; inset: 0; margin: auto; width: 15px; height: 15px; border: 1px solid var(--input); border-radius: 3px; }
 .ledger-grid [role="checkbox"]:not([data-state="unchecked"])::before { background: var(--signal); border-color: var(--signal); }
@@ -207,7 +208,6 @@
 @media (max-width: 987px) {
   .ledger-grid tbody tr { border: 0; }
   .ledger-grid tbody tr td[data-col="name"] { align-self: start; height: 26px; }
-  .ledger-grid .project:hover:not(:disabled) { background: transparent; }
   .ledger header .feedback { font-size: 14px; line-height: 20px; min-width: 0; }
 }
 @media (min-width: 988px) {

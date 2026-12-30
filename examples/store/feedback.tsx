@@ -52,7 +52,7 @@ export function Feedback({
         {notice?.text}
       </span>
       {notice?.undo && (
-        <button className="crease-control" data-write="" onClick={notice.undo}>
+        <button className="crease-control crease-action" data-write="" onClick={notice.undo}>
           撤销
         </button>
       )}

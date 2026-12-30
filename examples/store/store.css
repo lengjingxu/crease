@@ -1,6 +1,6 @@
 .ledger[hidden], .ledger .scene-picker { display:none }
 .ledger nav a { display:grid; place-items:center; flex:none }
-.ledger nav a:hover { background-color:var(--secondary) }
+@media (hover:hover) and (pointer:fine) { .ledger nav a:hover { background-color:var(--secondary) } }
 .ledger nav a svg { width:21px; stroke-width:1.7 }
 .ledger h1:focus {outline:none}
 .store main { grid-template-rows: 52px 48px minmax(0,1fr) auto; min-height:0; padding-bottom:12px }
@@ -26,7 +26,7 @@
 .store :is(td,th) {height:var(--row);padding:0 10px;box-shadow:inset 0 -1px var(--border);white-space:nowrap;text-align:left}
 .store th {font-weight:500}
 .store th+th {border-left:1px solid var(--border)}
-.store tbody tr:hover {background-color:var(--muted)}
+@media (hover:hover) and (pointer:fine) { .store tbody tr:hover {background-color:var(--muted)} }
 .store :is(.issue,[data-error=true] td:nth-child(8),[data-gap=true]) {color:var(--destructive);font-weight:500}
 .order-fields {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px;padding:12px 10px;background:var(--crease-glass);border-radius:8px}
 .store .order-fields label {display:grid;white-space:nowrap;grid-template-columns:70px minmax(0,1fr)}
@@ -59,7 +59,7 @@
 .roster button[data-shift] {width:100%}
 .roster [data-shift="早班"] {background:light-dark(#e1effe,#102c43);color:light-dark(#124e8e,#aad7ff)}
 .roster [data-shift="晚班"] {background:light-dark(#efe6fd,#302147);color:light-dark(#603588,#dec3fc)}
-.roster button[aria-pressed=true] {box-shadow:inset 0 0 0 2px var(--ring)}
+.roster button[data-shift][aria-pressed=true] {box-shadow:inset 0 0 0 2px var(--ring)}
 @media (max-width:987px),(any-pointer:coarse) {
  .store main,.store main.purchase {grid-template-rows:auto;display:flex;flex-direction:column;overflow:auto;gap:6px}
  .store main>* {flex:none}
@@ -85,7 +85,7 @@
  .store .headline h1,.store .purchase .headline,.store .roster .headline .tally {display:none}
  .store .bar {gap:6px}
  .store .order-top {display:flex;gap:4px;align-items:center}
- .store .order-top button {padding:0 6px}
+ .store .order-top button,.store .purchase .issue button {padding:0 4px;gap:4px}
  .store .order-top .expand-order {flex:1}
  .store .order-top .tally {padding-inline:8px}
  .store .purchase .issue {padding:0 6px;justify-content:space-between;background:var(--accent);border-radius:6px}
@@ -157,8 +157,11 @@
 }
 @media(max-width:987px){
  .store .purchase .dock button{padding-inline:9px}
- .store .bar {padding:0}
- .store .expand-order{display:block;overflow:hidden;text-overflow:ellipsis}
+ .store .bar {padding:0;background:none}
+ .store .expand-order{display:flex;justify-content:flex-start;color:var(--foreground)}
+ .store .purchase .issue button{color:inherit}
+ .store #order-error{display:flex;align-items:center;gap:4px}
+ .store #order-error svg{flex:none}
  .store .order-fields[data-expanded=false]{display:none}
  .store .dock {margin-top:0}
  .store .roster td {scroll-margin-left:80px}
@@ -214,7 +217,6 @@
 .ledger .feedback[data-visible=false] {position:absolute;width:1px;height:1px;min-height:0;clip-path:inset(50%);overflow:hidden;padding:0;pointer-events:none}
 .ledger .feedback {background:light-dark(#e6f5f0,#12372e);color:light-dark(#14543f,#c1f5df);gap:6px;min-height:36px;line-height:20px}
 .ledger .feedback button {margin-left:auto}
-.ledger [data-slot=button]:is(:hover,:active) {transform:none}
 .ledger :is(button,nav a) {transition:opacity var(--dur-1) var(--ease-exit)}
 .ledger :is(button,nav a):active:not(:disabled) {opacity:.82;transition:none;box-shadow:inset 0 0 0 100vmax #74869c28}
 .ledger button:focus-visible {outline:2px solid var(--ring)}
@@ -253,10 +255,9 @@
  .ledger:not(.store) main {grid-template-rows:auto auto auto minmax(0,1fr) auto}
  .ledger:not(.store) .headline {grid-row:2;padding:0}
  .ledger:not(.store) .headline :is(h1,.counts) {display:none}
- .ledger .filters {grid-row:1;padding:0}
+ .ledger .filters {grid-row:1;padding:0;background:none;box-shadow:none}
  .ledger .tools {width:100%;justify-content:space-between;gap:0}
  .ledger .tools button {padding:0 6px}
- .ledger .tools button[aria-pressed=true] {box-shadow:inset 0 -2px var(--signal)}
  .ledger .mobile-scope {min-height:44px}
  .ledger .ledger-grid tbody tr {grid-template-rows:24px 24px;padding:5px 0}
  .ledger:not(.store) header:has(.feedback[data-visible=true]) {flex-wrap:wrap}
@@ -286,6 +287,8 @@
 @media(max-width:370px){
  .store .purchase .dock button {padding:0 6px}
  .store .purchase .dock {gap:4px;padding-inline:2px}
+ .store .purchase .issue {gap:2px}
+ .store #order-error svg {display:none}
  .line {grid-template-columns:1fr 44px 58px 81px;padding:0}
  .line button:last-child {gap:1px}
  .ledger .tools button {padding:0 4px}

@@ -137,7 +137,7 @@ export function Bills() {
         <div className="push">
           <Button
             size="sm"
-            variant="outline"
+            variant="secondary"
             disabled={!pending.length || (pending.length === 1 && selected?.pending)}
             onClick={() => jump(-1)}
           >
@@ -146,7 +146,7 @@ export function Bills() {
           </Button>
           <Button
             size="sm"
-            variant="outline"
+            variant="secondary"
             disabled={!pending.length || (pending.length === 1 && selected?.pending)}
             onClick={() => jump(1)}
           >
@@ -242,7 +242,7 @@ export function Bills() {
                       </span>
                       <Button
                         size="sm"
-                        variant="outline"
+                        variant="secondary"
                         onClick={(e) => {
                           e.stopPropagation();
                           setId(r.id);
@@ -267,7 +267,7 @@ export function Bills() {
           {completed
             ? "当前范围已完成 · 全单剩余 " + all.filter((r) => r.pending).length + " 处"
             : "没有匹配的明细"}
-          <Button variant="outline" onClick={reset}>
+          <Button variant="secondary" onClick={reset}>
             清除条件
           </Button>
         </div>
@@ -300,7 +300,7 @@ export function Bills() {
                 </select>
               </label>
               {compact && (
-                <Button variant="outline" aria-expanded={notes} onClick={() => showNotes(!notes)}>
+                <Button variant="secondary" aria-expanded={notes} onClick={() => showNotes(!notes)}>
                   备注
                 </Button>
               )}
@@ -339,7 +339,7 @@ export function Bills() {
             </>
           )}
           {selected.state === "已匹配" && (
-            <Button variant="outline" data-write="" onClick={resolve}>
+            <Button variant="secondary" data-write="" onClick={resolve}>
               取消匹配
             </Button>
           )}

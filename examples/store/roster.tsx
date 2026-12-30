@@ -94,14 +94,14 @@ export function Roster() {
     >
       <Title title="门店周排班" badge={"缺口 " + stats.reduce((n, x) => n + x.gap, 0) + " 人次"}>
         <div className="push">
-          <Button size="sm" variant="outline" onClick={() => switchWeek(week - 1)}>
+          <Button size="sm" variant="secondary" onClick={() => switchWeek(week - 1)}>
             上一周
           </Button>
           <span>
             {range[0].replaceAll("-", ".")} –{" "}
             {range[6].slice(range[0].slice(0, 4) === range[6].slice(0, 4) ? 5 : 0).replaceAll("-", ".")}
           </span>
-          <Button size="sm" variant="outline" onClick={() => switchWeek(week + 1)}>
+          <Button size="sm" variant="secondary" onClick={() => switchWeek(week + 1)}>
             下一周
           </Button>
         </div>
@@ -122,7 +122,7 @@ export function Roster() {
         />
         <Button
           size="sm"
-          variant="outline"
+          variant="secondary"
           disabled={!undo.length || !!notice?.undo}
           data-write=""
           onClick={revert}
@@ -233,7 +233,7 @@ export function Roster() {
       {!visible.length ? (
         <div className="dock">
           未找到店员
-          <Button variant="outline" onClick={() => find("")}>
+          <Button variant="secondary" onClick={() => find("")}>
             显示全部
           </Button>
         </div>
@@ -294,7 +294,7 @@ export function Roster() {
               {shifts.map((s) => (
                 <Button
                   size="sm"
-                  variant={current === s ? "secondary" : "outline"}
+                  variant="secondary"
                   key={s}
                   aria-pressed={current === s}
                   disabled={current === s}
@@ -317,7 +317,7 @@ export function Roster() {
               </label>
               <Button
                 size="sm"
-                variant="outline"
+                variant="secondary"
                 data-write=""
                 disabled={!other}
                 onClick={() => {
