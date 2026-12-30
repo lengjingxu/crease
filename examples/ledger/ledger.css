@@ -122,7 +122,6 @@
 }
 @media (max-width: 1359px) {
   .review { position: fixed; top: 0; bottom: 0; right: 0; z-index: 5; width: min(100%, 420px); border-radius: 0; box-shadow: 0 0 0 100vmax #08090b55; }
-  .floating { position: fixed; z-index: 6; top: 56px; right: 12px; }
   .filters .choice { width: 120px; }
 }
 @media (any-pointer: coarse), (max-width: 987px) {
@@ -183,7 +182,6 @@
   .ledger header { gap: 2px; }
   .ledger header strong { font-size: 18px; }
   .ledger header b { font-size: 14px; margin-left: 4px; padding-left: 6px; }
-  .ledger header:has(.feedback) :is(b, strong) { display: none; }
   .tools { width: 100%; justify-content: space-between; }
   .tools button { padding: 0 8px; }
   .counts { margin-left: auto; }

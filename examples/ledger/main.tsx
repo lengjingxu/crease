@@ -1,3 +1,4 @@
+import { Feedback, useNotice } from "../store/feedback";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { ShellProps } from "../store/workbench";
 import {
@@ -98,9 +99,10 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
   const [expanded, setExpanded] = useState(false);
   const [editing, setEditing] = useState("");
   const [cursor, setCursor] = useState("");
-  const [draft, setDraft] = useState("");
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const draft = drafts[view.item] ?? "";
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState<{ text: string; undo?: () => void }>();
+  const [notice, setNotice] = useNotice();
   const [filters, setFilters] = useState(view.q);
   const [viewName, setViewName] = useState("");
   const [renaming, setRenaming] = useState("");
@@ -108,7 +110,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
   const pos = useRef<Position | null>(
     history.state?.pos ?? (view.item ? { ...pageTop, id: view.item, col: "detail" } : null),
   );
-  const returning = useRef(false);
+
   const bookmarks = useRef(new Map<string, { view: View; pos: Position }>());
   const locked = useRef(false);
   const { q, item } = view;
@@ -123,7 +125,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
   } = paginate(items, q.size, active ? Math.floor(index / q.size) + 1 : view.page);
   const pending = items.filter((r) => !r.reason);
   const count = rows.filter((r) => !r.reason && abnormal(r)).length;
-  const overlay = width < 1360;
+  const overlay = width < 1360 && (width < 840 || width >= 988);
   const mobile = width < 988;
   const compact = mobile || (!q.compare && (!!active || width < 1348));
   const presets = {
@@ -146,7 +148,6 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
     history[write]({ ledger: next, pos: at }, "", next.item ? "#" + next.item : "#ledger");
     pos.current = at;
     setView(next);
-    setDraft("");
     setError("");
     setEditing("");
   }
@@ -170,7 +171,8 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
     locked.current = false;
     const p = pos.current;
     if (!p) {
-      if (active && overlay) root.current?.querySelector<HTMLElement>("aside h2")?.focus({ preventScroll: true });
+      if (active && overlay)
+        root.current?.querySelector<HTMLElement>("aside h2")?.focus({ preventScroll: true });
       return;
     }
     pos.current = null;
@@ -191,17 +193,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
     function pop() {
       if (hash() && hash() !== "ledger" && !/^P-\d+$/.test(hash())) return;
       const v: View = history.state?.ledger ?? start();
-      if (returning.current) {
-        returning.current = false;
-        return;
-      }
-      if (draft.trim() && v.item !== item && !confirm("放弃未提交的复核原因？")) {
-        returning.current = true;
-        history.forward();
-        return;
-      }
       pos.current = history.state?.pos ?? pageTop;
-      setDraft("");
       setError("");
       setView(v);
       setModal(undefined);
@@ -213,7 +205,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
       window.removeEventListener("popstate", pop);
       window.removeEventListener("resize", resize);
     };
-  }, [draft, item, q]);
+  }, [q]);
   useEffect(() => {
     // A scene switch resumes the in-memory project without backing into another scene.
     if (view.item && hash() === "ledger") {
@@ -229,25 +221,18 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
       route({ ...view, item: "", back: false, page: current }, pageTop);
     }
   }, [active, item]);
-  useEffect(() => {
-    if (notice) {
-      const timer = setTimeout(() => setNotice(undefined), 8500);
-      return () => clearTimeout(timer);
-    }
-  }, [notice]);
-  const discard = () => !draft.trim() || confirm("放弃未提交的复核原因？");
   function clearSelection() {
     setSelected(new Set());
     setExpanded(false);
   }
   function query(next: Query) {
-    if ((selected.size && !confirm("更改条件将清空已选项目，继续？")) || !discard()) return;
+    if (selected.size && !confirm("更改条件将清空已选项目，继续？")) return;
     clearSelection();
     setModal(undefined);
     route({ ...initial, q: next }, pageTop);
   }
   function navigate(next: Query) {
-    if ((selected.size && !confirm("切换视图将清空已选项目，继续？")) || !discard()) return;
+    if (selected.size && !confirm("切换视图将清空已选项目，继续？")) return;
     const at = position();
     const snap = { ...initial, q, page: current };
     const previous = bookmarks.current.get(JSON.stringify(next));
@@ -258,12 +243,11 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
     route(previous?.view ?? { ...initial, q: next }, previous?.pos ?? pageTop, true);
   }
   function page(n: number) {
-    if (!discard()) return;
     if (!active) history.replaceState({ ledger: view, pos: position() }, "");
     route({ ...initial, q, page: n }, pageTop, !active);
   }
   function open(id: string, col = "detail") {
-    if (id === item || !discard()) return;
+    if (id === item) return;
     const page = Math.floor(items.findIndex((r) => r.id === id) / q.size) + 1;
     if (!active)
       history.replaceState(
@@ -277,7 +261,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
       history.back();
       return;
     }
-    if (discard()) route({ ...view, item: "", page: current }, position(item));
+    route({ ...view, item: "", page: current }, position(item));
   }
   function move(id: string, step: number, col: string) {
     const dest = items[items.findIndex((r) => r.id === id) + step];
@@ -292,7 +276,11 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
     if (!s.size) setExpanded(false);
   }
   function sort(sort: Field) {
-    query({ ...q, sort, direction: q.sort !== sort ? 1 : q.direction === 1 ? -1 : q.direction === -1 ? 0 : 1 });
+    query({
+      ...q,
+      sort,
+      direction: q.sort !== sort ? 1 : q.direction === 1 ? -1 : q.direction === -1 ? 0 : 1,
+    });
   }
   function edit(id: string) {
     setEditing(id);
@@ -312,6 +300,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
     setNotice({
       text,
       undo: () => {
+        if (item && draft) setDrafts((prev) => ({ ...prev, [item]: draft }));
         setRows(rows);
         route(view, at);
         clearSelection();
@@ -320,7 +309,6 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
     });
   }
   function update(ids: Set<string>, patch: Partial<Project>, label: string) {
-    if (!discard()) return;
     const at = position(visible.find((r) => ids.has(r.id))?.id ?? [...ids][0]);
     const data = rows.map((r) => (ids.has(r.id) ? { ...r, ...patch } : r));
     setRows(data);
@@ -337,7 +325,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
     );
   }
   function submit(ids: Set<string>, reason: string, batch = false) {
-    if (locked.current || (batch && !discard())) return;
+    if (locked.current) return;
     if (!reason.trim()) {
       setError("请填写复核原因");
       document.getElementById("reason")?.focus();
@@ -349,6 +337,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
     const list = results(done.rows, q);
     const destination = list.findIndex((r) => r.id === next);
     const at = position(batch ? (visible.find((r) => ids.has(r.id))?.id ?? [...ids][0]) : item);
+    setDrafts((prev) => Object.fromEntries(Object.entries(prev).filter(([id]) => !ids.has(id))));
     setRows(done.rows);
     setModal(undefined);
     clearSelection();
@@ -368,7 +357,6 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
     );
   }
   function display(change: Partial<Query>) {
-    if (!discard()) return;
     route({ ...view, q: { ...q, ...change } }, position(item));
   }
   function save(v: Saved) {
@@ -376,7 +364,13 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
     setSaved(v);
   }
   const rail = (name: string, icon: ReactNode, action: () => void, chosen = false) => (
-    <button key={name} aria-label={name} title={name} aria-current={chosen ? "page" : undefined} onClick={action}>
+    <button
+      key={name}
+      aria-label={name}
+      title={name}
+      aria-current={chosen ? "page" : undefined}
+      onClick={action}
+    >
       {icon}
     </button>
   );
@@ -399,6 +393,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
   const currentId = visible.some((r) => r.id === cursor) ? cursor : visible[0]?.id;
   const pageIds = visible.filter((r) => !r.reason).map((r) => r.id);
   const begin = visible.find((r) => !r.reason) ?? visible[0];
+  const feedback = <Feedback {...{ notice, setNotice }} />;
   return (
     <div
       ref={root}
@@ -412,7 +407,8 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
       }}
     >
       <nav className="crease-rail" inert={overlay && !!active} aria-label="台账快捷入口">
-        {nav}<hr className="w-8 my-1"/>
+        {nav}
+        <hr className="w-8 my-1" />
         {rail("全部项目", <House />, () => navigate(all), match === "全部项目")}
         {rail("我的项目", <Folder />, () => navigate({ ...all, owner: "我" }), q.owner === "我")}
         {rail("待复核异常", <ClipboardList />, () => navigate(queue), match === "待复核异常")}
@@ -423,14 +419,10 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
       </nav>
       <header className="crease-toolbar" inert={overlay && !!active}>
         <strong>CREASE</strong>
-        <b>项目管理</b>{picker}
+        <b>项目管理</b>
+        {picker}
         <span className="grow" />
-        {notice && (
-          <div role="status" className="feedback">
-            {notice.text}
-            {notice.undo && <button onClick={notice.undo}>撤销</button>}
-          </div>
-        )}
+        {!(active && overlay) && feedback}
         {rail("切换明暗", dark ? <Sun /> : <Moon />, () => setDark(!dark))}
         {rail("使用说明", <UserRound />, () => show("使用说明"))}
       </header>
@@ -439,7 +431,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
           <h1 tabIndex={-1} className="crease-engraved">
             项目台账
           </h1>
-          <div className={active ? "counts" : "counts crease-ink"} aria-live="polite">
+          <div className={active ? "counts" : "counts crease-ink"}>
             <span>全部 {rows.length.toLocaleString("en-US")}</span>
             <span>异常 {count}</span>
             <span>已选 {selected.size}</span>
@@ -470,9 +462,21 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
             ) : (
               <>
                 <Button size="sm" variant="outline" onClick={() => show("视图管理")}>
-                  {match ?? "未保存"}
+                  {mobile && match === "待复核异常" ? "待复核" : (match ?? "未保存")}
                   <ChevronDown />
                 </Button>
+                {mobile &&
+                  ["逾期", "超支"].map((kind) => (
+                    <Button
+                      size="sm"
+                      key={kind}
+                      variant={q.kind === kind ? "secondary" : "ghost"}
+                      aria-pressed={q.kind === kind}
+                      onClick={() => query({ ...q, kind: q.kind === kind ? queue.kind : kind })}
+                    >
+                      {kind}
+                    </Button>
+                  ))}
                 {!active && (
                   <Button size="sm" disabled={!begin} onClick={() => open(begin.id)}>
                     {begin?.reason ? "查看记录" : "开始复核"}
@@ -567,7 +571,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
           )}
         </div>
         <footer>
-          <span role="status">
+          <span role={notice ? undefined : "status"}>
             {items.length ? offset + 1 : 0}–{offset + visible.length} / {items.length}
             <span className="unit"> 条</span>
           </span>
@@ -602,6 +606,8 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
       </main>
       {active && (
         <Detail
+          result={overlay ? feedback : null}
+          remaining={pending.length}
           row={active}
           prev={index > 0}
           next={index < items.length - 1}
@@ -611,16 +617,10 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
           draft={draft}
           error={error}
           change={(v) => {
-            setDraft(v);
+            setDrafts((prev) => ({ ...prev, [item]: v }));
             setError("");
           }}
         />
-      )}
-      {overlay && active && notice && (
-        <div role="status" className="feedback floating">
-          {notice.text}
-          {notice.undo && <button onClick={notice.undo}>撤销</button>}
-        </div>
       )}
       <Dialog
         open={!!modal}
@@ -732,7 +732,8 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
                 e.preventDefault();
                 const form = new FormData(e.currentTarget);
                 if (modal === "批量复核") submit(selected, String(form.get("reason")), true);
-                else update(selected, { owner: String(form.get("owner")) }, "已分派 " + selected.size + " 条");
+                else
+                  update(selected, { owner: String(form.get("owner")) }, "已分派 " + selected.size + " 条");
               }}
             >
               <p>
@@ -813,7 +814,9 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
                     <>
                       <Button
                         variant="ghost"
-                        onClick={() => save({ ...saved, defaultName: saved.defaultName === name ? "" : name })}
+                        onClick={() =>
+                          save({ ...saved, defaultName: saved.defaultName === name ? "" : name })
+                        }
                       >
                         {saved.defaultName === name ? "取消默认" : "设为默认"}
                       </Button>

@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { Check, Plus, Trash2 } from "lucide-react";
+import { useBreakpoint, useNotice, Feedback } from "./feedback";
+import { Check, ChevronRight, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table } from "@/components/ui/table";
@@ -27,11 +28,21 @@ const labels = {
 };
 const columns = { code: "商品编码", qty: "数量", price: "单价" };
 export function Purchase() {
+  const compact = useBreakpoint("(max-width:987px)");
+  const tablet = useBreakpoint("(min-width:840px) and (max-width:987px)");
+  const [active, edit] = useState(-1);
+  const [notice, setNotice] = useNotice();
   const [order, setOrder] = useState(initial);
   const [status, setStatus] = useState("草稿");
   const [expanded, expand] = useState(false);
   const [scan, setScan] = useState("");
-  const [saved, setSaved] = useState(() => !!localStorage.getItem(key));
+  const [saved, setSaved] = useState(() => {
+    try {
+      return !!localStorage.getItem(key);
+    } catch {
+      return false;
+    }
+  });
   const root = useRef<HTMLElement>(null);
   const done = status === "已提交";
   const { lines } = order;
@@ -47,6 +58,11 @@ export function Purchase() {
   });
   function focus(id: string) {
     if (id in labels) expand(true);
+    const row = id.match(/^(code|qty|price)([0-9]+)$/);
+    if (row) {
+      edit(Number(row[2]));
+      expand(false);
+    }
     requestAnimationFrame(() => {
       const input = root.current?.querySelector<HTMLInputElement>("#" + id);
       input?.focus();
@@ -99,6 +115,16 @@ export function Purchase() {
         }}
         onKeyDown={(e) => {
           if (e.nativeEvent.isComposing) return;
+          if (e.key === "Escape" && compact) {
+            edit(-1);
+            requestAnimationFrame(() => document.getElementById("line" + i)?.focus());
+            return;
+          }
+          if (e.key === "Tab" && e.shiftKey && k === "code" && i > 0) {
+            e.preventDefault();
+            focus("price" + (i - 1));
+            return;
+          }
           if (e.key === "Tab" && !e.shiftKey && k === "price" && i < lines.length - 1) {
             e.preventDefault();
             focus("code" + (i + 1));
@@ -117,19 +143,44 @@ export function Purchase() {
     );
   }
   function save() {
-    localStorage.setItem(key, JSON.stringify(order));
+    try {
+      localStorage.setItem(key, JSON.stringify(order));
+    } catch {
+      setStatus("暂存失败，请重试");
+      return;
+    }
     setSaved(true);
     setStatus("已暂存");
   }
   function restore() {
     if (!confirm("用本机暂存内容替换当前采购单？")) return;
-    const raw = localStorage.getItem(key);
+    let raw;
+    try {
+      raw = localStorage.getItem(key);
+    } catch {
+      setStatus("读取失败，请重试");
+      return;
+    }
     if (!raw) {
       setStatus("暂存已移除");
       setSaved(false);
       return;
     }
-    setOrder(JSON.parse(raw));
+    try {
+      const copy = JSON.parse(raw);
+      if (
+        !Array.isArray(copy?.lines) ||
+        Object.keys(labels).some((k) => typeof copy[k] !== "string") ||
+        copy.lines.some((v: Line) => !v || [v.code, v.price, v.qty].some((n) => typeof n !== "string"))
+      )
+        throw Error();
+      setOrder(copy);
+    } catch {
+      setStatus("暂存异常，请检查");
+      return;
+    }
+    edit(-1);
+    setNotice(undefined);
     setScan("");
     setStatus("已恢复");
   }
@@ -145,18 +196,108 @@ export function Purchase() {
       setStatus("请先添加商品");
       return;
     }
-    localStorage.removeItem(key);
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      setStatus("提交失败，请重试");
+      return;
+    }
+    setNotice(undefined);
     setSaved(false);
     setStatus("已提交");
+    requestAnimationFrame(() =>
+      root.current?.querySelector<HTMLElement>(compact ? ".order-top .tally" : ".headline .tally")?.focus(),
+    );
+  }
+  const issue = errors.length > 0 && (
+    <div className="issue">
+      <span role="alert" id="order-error">
+        {errors.length} 处错误 · {errors[0].text}
+      </span>
+      <Button size="sm" variant="outline" onClick={() => focus(errors[0].id)}>
+        定位错误
+      </Button>
+    </div>
+  );
+  function remove(i: number) {
+    const removed = lines[i];
+    patch({ lines: lines.filter((_, j) => i !== j) });
+    edit(-1);
+    setNotice({
+      text: removed.code + " 已删除",
+      undo: () => {
+        setOrder((o) => {
+          const next = o.lines.slice();
+          next.splice(i, 0, removed);
+          return { ...o, lines: next };
+        });
+        setStatus("草稿");
+        setNotice({ text: "已恢复 " + removed.code });
+        focus("code" + i);
+      },
+    });
+    requestAnimationFrame(() =>
+      document
+        .getElementById(
+          lines.length === 1 ? "scan" : (compact ? "line" : "code") + Math.min(i, lines.length - 2),
+        )
+        ?.focus(),
+    );
+  }
+  function editor(i: number) {
+    const { product, error, cents } = info[i];
+    return (
+      <div className="line-edit" data-error={!!error}>
+        <div>
+          {field("code", i)}
+          <strong>
+            {product?.name} / {product?.unit}
+          </strong>
+          <Button
+            size="icon"
+            data-write=""
+            variant="ghost"
+            disabled={done}
+            aria-label={"删除第" + (i + 1) + "行"}
+            onClick={() => remove(i)}
+          >
+            <Trash2 />
+          </Button>
+        </div>
+        <label>数量{field("qty", i)}</label>
+        <label>单价{field("price", i)}</label>
+        <div>
+          <span id={"error" + i}>{error}</span>
+          <b>小计 {money(cents / 100)}</b>
+        </div>
+      </div>
+    );
   }
   return (
     <main ref={root} className="purchase">
-      <Title title="采购单录入" badge={status}>
+      <Title title="采购单录入" badge={status} announce={!compact}>
         <span className="push">PO-0618</span>
       </Title>
-      <Button className="expand-order" variant="outline" aria-expanded={expanded} onClick={() => expand(!expanded)}>
-        {expanded ? "收起单据" : "单据信息"} · {order.store} · {order.due}
-      </Button>
+      {compact && (
+        <div className="order-top">
+          <Button
+            className="expand-order"
+            variant="outline"
+            aria-expanded={expanded}
+            onClick={() => expand(!expanded)}
+          >
+            {expanded ? "收起" : order.store} · {order.due.slice(5).replace("-", "/")} 交货
+          </Button>
+          <span tabIndex={-1} role="status" className="tally crease-ink">
+            {status}
+          </span>
+          {saved && (
+            <Button variant="outline" onClick={restore}>
+              恢复暂存
+            </Button>
+          )}
+        </div>
+      )}
       <fieldset data-expanded={expanded} className="order-fields" disabled={done}>
         {(Object.keys(labels) as (keyof typeof labels)[]).map((k) => (
           <label key={k}>
@@ -172,6 +313,7 @@ export function Purchase() {
                 type={k === "date" || k === "due" ? "date" : "text"}
                 value={order[k]}
                 aria-invalid={errors.some((e) => e.id === k)}
+                aria-describedby={errors[0]?.id === k ? "order-error" : undefined}
                 onChange={(e) => patch({ [k]: e.target.value })}
               />
             )}
@@ -187,7 +329,11 @@ export function Purchase() {
           list="catalog"
           placeholder="扫码或输入商品编码"
           aria-label="输入商品编码"
-          onChange={(e) => setScan(e.target.value)}
+          aria-invalid={status === "编码不存在"}
+          onChange={(e) => {
+            setScan(e.target.value);
+            if (status === "编码不存在") setStatus("草稿");
+          }}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.nativeEvent.isComposing) add();
           }}
@@ -207,6 +353,15 @@ export function Purchase() {
           <kbd>Tab</kbd> 下一格　<kbd>Enter</kbd> 下一行
         </span>
       </div>
+      {compact && issue}
+      <Feedback {...{ notice, setNotice }} />
+      {compact && (
+        <div className="line-head">
+          <span>商品</span>
+          <span>数量 × 单价</span>
+          <span>小计</span>
+        </div>
+      )}
       <Table>
         <thead>
           <tr>
@@ -220,14 +375,50 @@ export function Purchase() {
         <tbody>
           {lines.map((r, i) => {
             const { product, error, cents } = info[i];
+            if (compact)
+              return (
+                <tr key={i} data-error={!!error} aria-selected={active === i}>
+                  <td colSpan={9}>
+                    {active === i && !tablet && !done ? (
+                      editor(i)
+                    ) : (
+                      <div className="line">
+                        <button
+                          id={"line" + i}
+                          aria-expanded={active === i}
+                          disabled={done}
+                          onClick={() => focus("code" + i)}
+                        >
+                          {r.code} {product?.name}
+                        </button>
+                        <button
+                          aria-label={"修改第" + (i + 1) + "行数量"}
+                          disabled={done}
+                          onClick={() => focus("qty" + i)}
+                        >
+                          {r.qty} ×
+                        </button>
+                        <button
+                          aria-label={"修改第" + (i + 1) + "行单价"}
+                          disabled={done}
+                          onClick={() => focus("price" + i)}
+                        >
+                          {r.price}
+                        </button>
+                        <button disabled={done} onClick={() => focus("qty" + i)}>
+                          {money(cents / 100)}
+                          <ChevronRight size={15} />
+                        </button>
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              );
             return (
               <tr key={i} data-error={!!error}>
                 <td>{String(i + 1).padStart(2, "0")}</td>
                 <td>{field("code", i)}</td>
-                <td>
-                  {product?.name}
-                  <span className="unit-mobile"> / {product?.unit}</span>
-                </td>
+                <td>{product?.name}</td>
                 <td>{product?.unit}</td>
                 <td>{field("qty", i)}</td>
                 <td>{field("price", i)}</td>
@@ -241,10 +432,8 @@ export function Purchase() {
                     size="icon-sm"
                     aria-label={"删除第" + (i + 1) + "行"}
                     disabled={done}
-                    onClick={() => {
-                      patch({ lines: lines.filter((_, j) => i !== j) });
-                      focus(lines.length === 1 ? "scan" : "code" + Math.min(i, lines.length - 2));
-                    }}
+                    data-write=""
+                    onClick={() => remove(i)}
                   >
                     <Trash2 />
                   </Button>
@@ -254,29 +443,28 @@ export function Purchase() {
           })}
         </tbody>
       </Table>
+      {tablet && (
+        <section className="order-side">
+          {active >= 0 && !done ? editor(active) : "选择商品编辑数量与单价"}
+        </section>
+      )}
       <div className="dock">
-        {!!errors.length && (
-          <div className="issue">
-            <span role="alert">
-              {errors.length} 处错误 · {errors[0].text}
-            </span>
-            <Button size="sm" variant="outline" onClick={() => focus(errors[0].id)}>
-              定位
-            </Button>
-          </div>
-        )}
+        {!compact && issue}
         <div className="push">
-          合计（元） <output>{money(info.reduce((n, x) => n + x.cents, 0) / 100)}</output>
+          <span>{compact ? "¥" : "合计（元）"}</span>
+          <output aria-live="off" aria-label="合计金额">
+            {money(info.reduce((n, x) => n + x.cents, 0) / 100)}
+          </output>
         </div>
-        {saved && (
+        {!compact && saved && (
           <Button variant="outline" onClick={restore}>
             恢复暂存
           </Button>
         )}
-        <Button variant="outline" disabled={done} onClick={save}>
+        <Button variant="outline" disabled={done} data-write="" onClick={save}>
           暂存
         </Button>
-        <Button disabled={done} onClick={submit}>
+        <Button data-write="" disabled={done} onClick={submit}>
           {done ? "已提交" : "提交采购单"}
         </Button>
       </div>

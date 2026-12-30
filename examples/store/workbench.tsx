@@ -17,7 +17,13 @@ export const inStore = (id: string) => scenes.some((s) => s.id === id) || /^P-\d
 const current = () => routeFromHash(document.body.dataset.start ?? "ledger");
 export type ShellProps = { nav: ReactNode; mobile: ReactNode; dark: boolean; setDark: (v: boolean) => void };
 
-export function Workbench({ library = false, initialDark = false }: { library?: boolean; initialDark?: boolean }) {
+export function Workbench({
+  library = false,
+  initialDark = false,
+}: {
+  library?: boolean;
+  initialDark?: boolean;
+}) {
   const lastFocus = useRef(new Map<string, HTMLElement>());
   const [hash, setHash] = useState(current);
   const [dark, setDark] = useState(initialDark);
@@ -35,16 +41,93 @@ export function Workbench({ library = false, initialDark = false }: { library?: 
   }, [dark]);
   useEffect(() => {
     if (!ledger) document.title = scene.title + " · CREASE";
-    const title = Array.from(document.querySelectorAll<HTMLElement>(".ledger h1")).find((el) => el.offsetWidth);
+    const title = Array.from(document.querySelectorAll<HTMLElement>(".ledger h1")).find(
+      (el) => el.offsetWidth,
+    );
     const saved = lastFocus.current.get(scene.id);
     if (saved?.offsetWidth && !saved.matches(":disabled")) saved.focus({ preventScroll: true });
-    else if (!document.querySelector(".review h2")?.clientWidth) title?.focus({ preventScroll: true });
+    else if (!document.querySelector(".review h2")?.clientWidth)
+      (
+        title ??
+        Array.from(document.querySelectorAll<HTMLElement>(".scene-picker")).find((el) => el.offsetWidth)
+      )?.focus({ preventScroll: true });
     function remember(e: FocusEvent) {
       if (e.target instanceof HTMLElement && e.target.closest("main, aside.review"))
         lastFocus.current.set(scene.id, e.target);
     }
     document.addEventListener("focusin", remember);
     return () => document.removeEventListener("focusin", remember);
+  }, [scene]);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    function resize() {
+      if (!vv) return;
+      const el = document.activeElement;
+      const editing =
+        el instanceof HTMLElement &&
+        el.matches(".ledger :is(input,textarea)") &&
+        vv.height < innerHeight - 100 &&
+        vv.scale === 1;
+      document.documentElement.style.setProperty("--work-height", editing ? vv.height + "px" : "100dvh");
+      if (editing) requestAnimationFrame(() => el.scrollIntoView({ block: "nearest" }));
+    }
+    // A second tap can land on the next action at the same coordinates.
+    let last: MouseEvent | undefined;
+    function clear() {
+      last = undefined;
+    }
+    const repeated = (e: MouseEvent) =>
+      last &&
+      e.timeStamp - last.timeStamp < 400 &&
+      Math.hypot(e.clientX - last.clientX, e.clientY - last.clientY) < 24;
+    let pressed: Element | null = null;
+    let cancelled = false;
+    function down(e: PointerEvent) {
+      pressed = e.target instanceof Element ? e.target.closest(".ledger button") : null;
+      cancelled = false;
+      // The replacement can also be a focusable panel around a disabled action.
+      if (repeated(e) && e.target instanceof Element && e.target.closest(".ledger")) e.preventDefault();
+    }
+    function cancel() {
+      cancelled = !!pressed;
+      pressed = null;
+    }
+    function up(e: PointerEvent) {
+      if (pressed && !pressed.contains(document.elementFromPoint(e.clientX, e.clientY))) cancelled = true;
+      pressed = null;
+    }
+    function guard(e: MouseEvent) {
+      if (
+        e.detail &&
+        e.target instanceof Element &&
+        e.target.closest(".ledger") &&
+        (cancelled || repeated(e))
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+
+      if (!(e.target instanceof Element) || !e.target.closest(".ledger [data-write]")) return clear();
+      last = e;
+    }
+    document.addEventListener("pointerdown", down, true);
+    document.addEventListener("pointerup", up, true);
+    document.addEventListener("pointercancel", cancel, true);
+    document.addEventListener("input", clear, true);
+    document.addEventListener("click", guard, true);
+    vv?.addEventListener("resize", resize);
+    document.addEventListener("focusin", resize);
+    return () => {
+      document.removeEventListener("pointerdown", down, true);
+      document.removeEventListener("pointerup", up, true);
+      document.removeEventListener("pointercancel", cancel, true);
+      document.removeEventListener("input", clear, true);
+      document.removeEventListener("click", guard, true);
+      vv?.removeEventListener("resize", resize);
+      document.removeEventListener("focusin", resize);
+      document.documentElement.style.removeProperty("--work-height");
+    };
   }, [scene]);
   const nav = (
     <>
