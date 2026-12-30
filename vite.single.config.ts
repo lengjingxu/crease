@@ -9,7 +9,7 @@ export default defineConfig(({ mode }) => ({
   publicDir: false,
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   build: {
-    outDir: mode === "ledger" ? "output/ledger" : "output/portable",
-    rollupOptions: { input: mode === "ledger" ? "examples/ledger.html" : "examples/library.html" },
+    outDir: ["store", "ledger"].includes(mode) ? "output/" + mode : "output/portable",
+    rollupOptions: { input: ["store", "ledger"].includes(mode) ? "examples/" + mode + ".html" : "examples/library.html" },
   },
 }));
