@@ -1,16 +1,20 @@
-# CREASE / Reference studies
+# CREASE 产品设计规范与组件库
 
-白色场域、近黑亚克力、玻璃叠层、冰蓝环境光与信号红。以三个 Dribbble 稿件为结构基准，保留卡片组合、比例、信息层级与图表细节，转译为 CREASE 原主题配色。界面导航、按钮、说明与弹窗统一使用中文。
+白色场域、透光玻璃、深黑亚克力、冰蓝环境光与信号红构成 CREASE 的视觉语言。中文排版与 shadcn/ui 组件贯穿展示页和工作页。产品接入以用户能完成一项任务、离开后能接着做为验收标准。
 
-## Agent 接手
+## 新项目接入
 
-先读 [AGENTS.md](AGENTS.md)，再按任务读取 [design.md](design.md) 与 [设计资产说明](design/ASSETS.md)。当前产品模板基线是 /examples/library.html；参考研究页保留独立构图。设计规范已覆盖中文可变字体、亚克力刻字、背景流光、滚动视差和柔性动态形象；完成要求包含可核对的视觉与交互验证。
+1. 在本仓库工作先读 [AGENTS.md](AGENTS.md)。按 [产品规范](design.md#产品页面与任务流程) 区分展示页与工作页，用 [接入模板](design/PROJECT.md) 写下桌面和手机首屏、主任务、返回路径及状态归属。
+2. 对照 [资产边界](design/ASSETS.md#能力边界) 选组件，按 [工程接入步骤](design.md#新项目接入) 接入主题、字体和 shadcn。按 [交互原则](design/INTERACTION.md) 实现目标项目的导航、数据与反馈。
+3. 在目标项目跑通主任务、返回与失败重试，填写 [验收清单](design/ACCEPTANCE.md)，保留可复查的截图与行为记录。提交、合并和发布遵循目标项目自己的授权。
 
-## 在其他项目复用
+## 选择对照样本
 
-先读 [design.md](design.md)，复制 [src/theme/crease.css](src/theme/crease.css)，再用 [examples/theme.tsx](examples/theme.tsx) 验证。主题是唯一变量与材质来源，参考页布局 CSS 不需要迁移。新项目的 AGENTS.md 应明确要求读取 design.md。
-
-运行后打开 /examples/theme.html 查看只依赖主题和 shadcn 的独立示例，支持深浅切换、项目表单和错误提示；生产构建也包含该入口。设计语言页的“复制完整主题”会复制整个主题文件。
+| 本地入口 | 适合核对 |
+| --- | --- |
+| /examples/theme.html | [最小示例](examples/theme.tsx) 的材质、字体、明暗切换和表单。设计语言页的“复制完整主题”只复制 [主题 CSS](src/theme/crease.css) |
+| /examples/library.html | [组件库](examples/library.tsx) 的壳、控件和局部交互。模板切换会重建内容，跨页恢复由业务实现 |
+| / | 三组参考研究与原主题的比例、构图和光影。工作页按任务安排信息顺序 |
 
 ## 运行
 
@@ -65,6 +69,8 @@ React 19 + TypeScript + Vite + Tailwind CSS v4。Button、Input、Dialog 使用 
 npm run export:library
 ~~~
 
+生成自包含预览 output/portable/examples/library.html，可单文件转发。源码在 src/components/kit/ 与 src/templates/，依赖见 [资产说明](design/ASSETS.md#资产依赖)。
+
 ## 发布到报匣（快应用）
 
 ~~~sh
@@ -72,7 +78,5 @@ npm run build:readroom
 ~~~
 
 生成 dist-readroom/：首页、examples/library.html 与 examples/theme.html 各为一个自包含 HTML（脚本、样式、字体、图片全部内联，打开后不再加载分包），把目录内容打成 zip 即可发布为快应用。
-
-生成自包含预览 output/portable/examples/library.html，可单文件转发；样式、脚本、字体、SVG 全部内联。业务为本地演示，AI 不连接外部模型。源码在 src/components/kit/ 与 src/templates/，复制方式见资产说明。
 
 组件实验室新增可调冰蓝光的材质演示；玻璃透光、黑色反射、刻度图表和按下/悬停反馈均来自同一主题文件。新模板支持本地文件导入、任务迁移和通知已读等真实页面内操作。
