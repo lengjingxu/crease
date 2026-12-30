@@ -370,7 +370,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
   }
   const rail = (name: string, icon: ReactNode, action: () => void, chosen = false) => (
     <button
-      className="crease-icon"
+      className="crease-icon crease-action"
       key={name}
       aria-label={name}
       title={name}
@@ -447,7 +447,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
               <>
                 <Button
                   size="sm"
-                  variant="outline"
+                  variant="secondary"
                   onClick={() => {
                     setSelected(new Set(pending.map((r) => r.id)));
                     setExpanded(true);
@@ -458,7 +458,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
                 <Button size="sm" variant="ghost" onClick={clearSelection}>
                   取消
                 </Button>
-                <Button size="sm" variant="outline" onClick={() => show("批量分派")}>
+                <Button size="sm" variant="secondary" onClick={() => show("批量分派")}>
                   批量分派
                 </Button>
                 <Button size="sm" onClick={() => show("批量复核")}>
@@ -467,7 +467,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
               </>
             ) : (
               <>
-                <Button size="sm" variant="outline" onClick={() => show("视图管理")}>
+                <Button size="sm" variant="secondary" onClick={() => show("视图管理")}>
                   {mobile && match === "待复核异常" ? "待复核" : (match ?? "未保存")}
                   <ChevronDown />
                 </Button>
@@ -476,7 +476,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
                     <Button
                       size="sm"
                       key={kind}
-                      variant={q.kind === kind ? "secondary" : "ghost"}
+                      variant="secondary"
                       aria-pressed={q.kind === kind}
                       onClick={() => query({ ...q, kind: q.kind === kind ? queue.kind : kind })}
                     >
@@ -508,14 +508,14 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
               {quick("owner", "负责人", owners)}
               {quick("kind", "异常类型", kinds)}
               {quick("review", "复核状态", checks)}
-              <Button size="sm" variant="outline" onClick={() => show("筛选与排序")}>
+              <Button size="sm" variant="secondary" onClick={() => show("筛选与排序")}>
                 <CalendarDays />
                 {q.from || q.to ? "已选日期" : "到期范围"}
                 <ChevronDown />
               </Button>
             </>
           )}
-          <Button size="sm" variant="outline" onClick={() => show("筛选与排序")}>
+          <Button size="sm" variant="secondary" onClick={() => show("筛选与排序")}>
             <Filter />
             {mobile ? "筛选 " + [q.kind, q.owner, q.review, q.from, q.to].filter(Boolean).length : "更多条件"}
           </Button>
@@ -527,13 +527,13 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
         {mobile && (
           <div className="mobile-scope">
             <button
-              className="crease-control"
+              className="crease-control crease-action"
               onClick={() => select(pageIds, !pageIds.every((id) => selected.has(id)))}
               disabled={!pageIds.length}
             >
               {pageIds.length && pageIds.every((id) => selected.has(id)) ? "取消本页" : "全选本页"}
             </button>
-            <button className="crease-control" onClick={() => show("筛选与排序")}>
+            <button className="crease-control crease-action" onClick={() => show("筛选与排序")}>
               {[q.owner, q.kind, q.review, q.from, q.to].filter(Boolean).join(" · ") || "全部条件"} ·{" "}
               {columns[q.sort][0]}
               {q.direction > 0 ? "↑" : q.direction < 0 ? "↓" : ""}
@@ -571,7 +571,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
           {!visible.length && (
             <div className="empty">
               <p>{!count && match === "待复核异常" ? "异常项目已全部复核" : "没有匹配的项目"}</p>
-              <Button variant="outline" onClick={reset}>
+              <Button variant="secondary" onClick={reset}>
                 清除条件
               </Button>
             </div>
@@ -596,7 +596,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
             ))}
           </select>
           <button
-            className="crease-icon"
+            className="crease-icon crease-action"
             aria-label="上一页"
             disabled={current === 1}
             onClick={() => page(current - 1)}
@@ -618,7 +618,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
             ))}
           </select>
           <button
-            className="crease-icon"
+            className="crease-icon crease-action"
             aria-label="下一页"
             disabled={current === pages}
             onClick={() => page(current + 1)}
@@ -741,7 +741,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
               <Button>保存修改</Button>
               <Button
                 type="button"
-                variant="outline"
+                variant="secondary"
                 onClick={() => {
                   setModal(undefined);
                   open(target.id);
@@ -798,7 +798,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
                 保存，失焦取消。
               </p>
               <Button
-                variant="outline"
+                variant="secondary"
                 onClick={() => {
                   setModal(undefined);
                   query({ ...all, owner: "我" });
@@ -806,21 +806,21 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
               >
                 查看我的项目
               </Button>
-              <Button variant="outline" onClick={() => show("显示设置")}>
+              <Button variant="secondary" onClick={() => show("显示设置")}>
                 显示设置
               </Button>
             </>
           )}
           {modal === "显示设置" && (
             <>
-              <Button variant="outline" onClick={() => setDark(!dark)}>
+              <Button variant="secondary" onClick={() => setDark(!dark)}>
                 {dark ? "切换浅色" : "切换深色"}
               </Button>
-              <Button variant="outline" onClick={() => display({ roomy: !q.roomy })}>
+              <Button variant="secondary" onClick={() => display({ roomy: !q.roomy })}>
                 {q.roomy ? "恢复默认密度" : "加大行高和操作区"}
               </Button>
               {!mobile && (
-                <Button variant="outline" onClick={() => display({ compare: !q.compare })}>
+                <Button variant="secondary" onClick={() => display({ compare: !q.compare })}>
                   {q.compare ? "恢复响应式列" : "侧看时保留全部列"}
                 </Button>
               )}
@@ -831,7 +831,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
             <>
               {Object.entries({ ...presets, ...saved.views }).map(([name, v]) => (
                 <div className="saved-view" key={name}>
-                  <Button variant="outline" onClick={() => query(v)}>
+                  <Button variant="secondary" onClick={() => query(v)}>
                     {name}
                     {saved.defaultName === name ? " · 默认" : ""}
                   </Button>

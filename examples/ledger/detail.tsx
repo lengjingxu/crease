@@ -103,11 +103,11 @@ export function Detail({
         )}
       </div>
       <div className="review-actions">
-        <Button variant="outline" disabled={!prev} onClick={() => move(-1)}>
+        <Button variant="secondary" disabled={!prev} onClick={() => move(-1)}>
           <ChevronLeft />
           上一条
         </Button>
-        <Button variant="outline" disabled={!next} onClick={() => move(1)}>
+        <Button variant="secondary" disabled={!next} onClick={() => move(1)}>
           下一条
           <ChevronRight />
         </Button>

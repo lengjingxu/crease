@@ -215,7 +215,7 @@ export function Grid(p: Props) {
             )}
             <TableCell data-col="actions" onClick={(e) => e.stopPropagation()}>
               <button
-                className="crease-control"
+                className="crease-control crease-action"
                 data-stop=""
                 tabIndex={-1}
                 disabled={!!row.reason || row.owner === "我"}
@@ -224,7 +224,7 @@ export function Grid(p: Props) {
                 {row.reason ? "已复核" : row.owner === "我" ? "已认领" : "认领"}
               </button>
               <button
-                className="crease-icon"
+                className="crease-icon crease-action"
                 data-stop=""
                 tabIndex={-1}
                 aria-label={row.id + " 更多操作"}

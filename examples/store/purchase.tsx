@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useBreakpoint, useNotice, Feedback } from "./feedback";
-import { Check, ChevronRight, Plus, Trash2 } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, CircleAlert, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table } from "@/components/ui/table";
@@ -212,10 +212,11 @@ export function Purchase() {
   const issue = errors.length > 0 && (
     <div className="issue">
       <span role="alert" id="order-error">
+        {compact && <CircleAlert size={16} aria-hidden />}
         {errors.length} 处错误 · {errors[0].text}
       </span>
-      <Button size="sm" variant="outline" onClick={() => focus(errors[0].id)}>
-        定位错误
+      <Button size="sm" variant="secondary" onClick={() => focus(errors[0].id)}>
+        定位错误{compact && <ChevronRight />}
       </Button>
     </div>
   );
@@ -282,18 +283,21 @@ export function Purchase() {
         <div className="order-top">
           <Button
             className="expand-order"
-            variant="outline"
+            variant="secondary"
             aria-expanded={expanded}
             onClick={() => expand(!expanded)}
           >
-            {expanded ? "收起" : order.store} · {order.due.slice(5).replace("-", "/")} 交货
+            <span className="truncate">
+              {expanded ? "收起" : order.store} · {order.due.slice(5).replace("-", "/")} 交货
+            </span>
+            <ChevronDown className={expanded ? "rotate-180" : ""} />
           </Button>
           <span tabIndex={-1} role="status" className="tally crease-ink crease-tag">
             {status}
           </span>
           {saved && (
-            <Button variant="outline" onClick={restore}>
-              恢复暂存
+            <Button variant="secondary" onClick={restore}>
+              <RotateCcw />恢复暂存
             </Button>
           )}
         </div>
@@ -349,7 +353,7 @@ export function Purchase() {
             </option>
           ))}
         </datalist>
-        <Button size="sm" variant="outline" onClick={add} disabled={done}>
+        <Button size="sm" variant="secondary" onClick={add} disabled={done}>
           <Plus />
           新增行
         </Button>
@@ -461,11 +465,11 @@ export function Purchase() {
           </output>
         </div>
         {!compact && saved && (
-          <Button variant="outline" onClick={restore}>
+          <Button variant="secondary" onClick={restore}>
             恢复暂存
           </Button>
         )}
-        <Button variant="outline" disabled={done} data-write="" onClick={save}>
+        <Button variant="secondary" disabled={done} data-write="" onClick={save}>
           暂存
         </Button>
         <Button data-write="" disabled={done} onClick={submit}>

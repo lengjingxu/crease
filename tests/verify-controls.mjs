@@ -21,7 +21,8 @@ export function verifyControls() {
     );
     const icon = el.matches('[data-size^=icon], .crease-icon, [data-slot="dialog-close"]');
     const { offsetHeight: height, offsetWidth: width } = el;
-    const radius = getComputedStyle(el).borderRadius;
+    const style = getComputedStyle(el);
+    const radius = style.borderRadius;
     const name = el.ariaLabel || el.placeholder || el.textContent.trim() || el.id;
     if (
       height !== (tag ? (touch ? 24 : 22) : size) ||
@@ -30,6 +31,18 @@ export function verifyControls() {
       (!tag && touch && width < size)
     ) {
       throw new Error(`${innerWidth} ${name} ${width}×${height} radius ${radius}`);
+    }
+    // Inspect resting actions only. Focus, hover and persistent selection have their own cues.
+    if (
+      el.matches('.crease-action, [data-slot="button"]:is([data-variant="secondary"], [data-variant="outline"], [data-variant="ghost"])') &&
+      !el.matches(':hover, :active, :focus-visible, [aria-pressed="true"], [aria-current]') &&
+      (style.backgroundColor !== "rgba(0, 0, 0, 0)" ||
+        style.backgroundImage !== "none" ||
+        style.borderWidth !== "0px" ||
+        style.outlineStyle !== "none" ||
+        style.boxShadow !== "none")
+    ) {
+      throw new Error(`${innerWidth} ${name} 次操作出现独立底色、描边或阴影`);
     }
     measured.push(name);
   }
