@@ -1,6 +1,18 @@
 # CREASE 可复用设计资产
 
-先读取根目录 [design.md](../design.md)，再选模板。所有模板使用同一份 [crease.css](../src/theme/crease.css)，不依赖历史参考页样式。中文界面、白色玻璃、深黑亚克力、信号红和底层冰蓝环境光保持一致。
+先按 [产品规范](../design.md#产品页面与任务流程) 填 [接入模板](PROJECT.md)。对照下表选资产，按 [工程接入步骤](../design.md#新项目接入) 和 [交互原则](INTERACTION.md) 实现，再填 [验收清单](ACCEPTANCE.md)。
+
+## 能力边界
+
+| 层 | 仓库已有 | 目标项目负责 |
+| --- | --- | --- |
+| [crease.css](../src/theme/crease.css) | Tailwind v4、语义色、中文字体、玻璃、黑亚克力、冰蓝光与动效样式 | 构图、首屏信息顺序、响应式重排、触发时机和状态逻辑 |
+| [WorkspaceShell](../src/components/kit/workspace-shell.tsx) | 桌面侧栏、手机菜单、当前项、导航回调、流光控制、视差和入场。内容按 active 重建 | 替换示例品牌与链接，连接路由、历史、页面标题、滚动及焦点恢复。切换栏目会丢失内容子树的局部状态 |
+| [shadcn/ui](../src/components/ui/) 与 [Dialog](../src/components/ui/dialog.tsx) | 控件与键盘语义。弹窗可在关闭时聚焦仍挂载的打开控件 | 可见标签、错误关联、跨路由触发项定位、全部触控热区实测 |
+| [DataTable](../src/components/kit/data-table.tsx) 与 [管理模板](../src/templates/admin.tsx) | 表内搜索、排序、每页五条、跨页选择。状态筛选在模板，查询与页码在表内 | 需要恢复时改为受控状态或由业务列表管理。实现远程分页、筛选联动、手机行布局和对比 |
+| [反馈组件](../src/components/kit/feedback.tsx) 与 [通知](../src/components/kit/toast.tsx) | 加载、空、错误视图，同步确认回调，Toast 与带动作的通知 | 计时、防重、真实请求、取消、错误重试、撤销与数据一致性 |
+
+例如，[组件库入口](../examples/library.tsx) 用 hash 切换模板，主动导航会清空模板搜索并滚到顶部。管理模板的指标在手机上先于列表，窄表需横滑才能看到最右侧详情。做查询工作页时，把搜索与首条结果提到指标前，将详情入口与名称放在同一行。
 
 ## 十一个可运行页面
 
@@ -22,16 +34,16 @@
 
 以上业务数据只保存在组件内存中，刷新或离开对应模板会重置。导出为真实 CSV 下载，但项目增删不写入服务器。AI 模板明确使用本地规则演示，无真实模型请求，也不模拟逐字流式生成。
 
-## 复制方式
+## 资产依赖
 
-1. 在 React + TypeScript + Tailwind v4 项目中设置 @/ 指向 src/。
+1. 按 [新项目接入](../design.md#新项目接入) 准备 React + TypeScript + Tailwind v4 和 shadcn，设置 @/ 指向 src/。
 2. 复制 src/theme/crease.css，在应用入口导入一次；配置 @tailwindcss/vite 与 tw-animate-css。
 3. 复制 src/lib/utils.ts、需要的 src/components/ui/ 文件及对应 kit 文件。安装 react、react-dom、radix-ui、lucide-react、class-variance-authority、clsx、tailwind-merge；版本以根 package.json 为准。
-4. 静态页面根部使用 crease-canvas；需要当前模板的流光、视差和播放控制时，复制 WorkspaceShell 与 use-scroll-depth.ts 及其 imports，仅复制 CSS 不足以启用这些行为。玻璃容器使用 crease-glass，重点黑色区域使用 crease-ink。全局深色模式将 .dark 放在 html 上，保证 portal 弹窗也继承。
-5. 复制所选 src/templates/ 文件和它直接导入的组件；内容模板还需 src/assets/ 三张原创 SVG。Companion 必须连同 companion.css 复制；交互实验室必须连同 interaction-lab.css 复制。动效令牌与交互层（按压、滚动入场、退出、骨架扫光、Toast 动画）都在 crease.css 内，随主题一并迁移。
+4. 静态页面根部使用 crease-canvas；需要当前模板的流光、视差和播放控制时，复制 WorkspaceShell、use-scroll-depth.ts、use-reveal.ts 及其 imports，仅复制 CSS 不足以启用这些行为。玻璃容器使用 crease-glass，重点黑色区域使用 crease-ink。全局深色模式将 .dark 放在 html 上，保证 portal 弹窗也继承。
+5. 复制所选 src/templates/ 文件和它递归导入的依赖；内容模板还需 src/assets/ 三张原创 SVG。Companion 必须连同 companion.css 复制；交互实验室必须连同 interaction-lab.css 复制。动效令牌与交互层（按压、滚动入场、退出、骨架扫光、Toast 动画）都在 crease.css 内，随主题一并迁移。
 6. Outfit / Syne 为可选本地拉丁字体；中文由主题自托管 Noto Sans SC Variable，需安装 @fontsource-variable/noto-sans-sc；排版角色见 design.md。如使用 examples/library.tsx 的完整入口，同时安装 @fontsource/outfit 和 @fontsource/syne。
 
-顶部“查看可复制源码”提供模板、组合组件与主题源码。该视图不包含完整依赖树；迁移仍须按 imports 复制基础组件。Tooltip 的使用区域需包裹 TooltipProvider。
+顶部“查看可复制源码”提供模板、组合组件与主题源码。该视图不包含完整依赖树；迁移仍须按 imports 复制基础组件。Tooltip 的使用区域需包裹 TooltipProvider。调用 useToast 的页面需挂载 ToastProvider。
 
 ## 组合组件 API
 
@@ -81,7 +93,7 @@ src/components/ui/ 包含 shadcn Button、Input、Dialog，以及 Card、Badge�
 
 运行 npm run export:library，输出 output/portable/examples/library.html。脚本、样式、字体和 SVG 内联，可独立转发预览；源码与文档仍以仓库为准。页面内 GitHub 文档链接需要网络，复制按钮依赖浏览器剪贴板权限。
 
-新增资产需同时检查：320px/390px 手机与桌面、深浅模式、键盘焦点与 Escape、加载/空白/错误、正文对比度、减少动态效果。不要通过把正文缩到 12px 以下或隐藏溢出解决拥挤。表格允许容器内横向滚动，整页不允许横向溢出。主题文件提供统一材质，具体页面仍需版式与交互验收。
+新增资产需同时检查：320px/390px 手机与桌面、深浅模式、键盘焦点与 Escape、加载/空白/错误、正文对比度、减少动态效果。不要通过把正文缩到 12px 以下或隐藏溢出解决拥挤。仅多列对比可在局部横滚，常用详情入口保持可见，整页不允许横向溢出。主题文件提供统一材质，具体页面仍需版式与交互验收。
 
 
 ## 精细度与场景构图 · 2026-10-22
@@ -94,7 +106,7 @@ MaterialStudy 使用真实 backdrop-filter，红色路径和冰蓝光位于玻�
 
 crease.css 中的 crease-workspace 是产品画布：提供局部环境光、玻璃边缘和黑色反射。WorkspaceShell 已使用此类；独立项目若不用布局壳，应自行在页面根部添加 crease-canvas crease-workspace。主题包含 crease-instrument（仪表反射）、crease-optical（透光层）、crease-lift（轻悬浮）、crease-image-frame（图像边缘）、crease-ticks（刻度）及入场/图表动效。不要给所有容器都加装饰，重点模块与安静区域必须同时存在。
 
-悬停反馈仅在精细指针设备启用；按下 160ms、悬停 220ms、首次入场 420ms、图表描画 650–850ms。高频操作不等待动画结束。减少动态效果时关闭位移动画。光源与卡片本身分层，禁止用整体降低文字 opacity 伪造玻璃。
+悬停反馈仅在精细指针设备启用。新增动效按 [输入与动效分级](../design.md#输入与动效分级) 选择令牌。高频操作不等待动画结束。减少动态效果时关闭位移动画。光源与卡片本身分层，禁止用整体降低文字 opacity 伪造玻璃。
 
 文件模板仅接受 PNG/JPG/WebP/TXT/MD，每个文件不超过 10 MB；不上传，离开页面释放 Object URL。初始 SVG 是受信任的项目原创资源，不接受用户 SVG。文件删除只改变本地列表，下载为实际浏览器下载。通知和任务也仅使用内存状态，不能宣称已写入外部服务。
 
@@ -112,4 +124,4 @@ WorkspaceShell 已接入 use-scroll-depth.ts。复制布局壳时需同时复制
 
 ### 控件精修
 
-输入、标签页、按钮与弹窗的材质规则已包含在 crease.css 中，portal 弹窗也继承。DataTable 列可用 align: "right" 对齐金额，组件关闭后的焦点返回与窄屏弹窗滚动均由基础 Dialog 处理。具体层次与动效参数见 design.md 的「控件细节与层次」。
+输入、标签页、按钮与弹窗的材质规则已包含在 crease.css 中，portal 弹窗也继承。DataTable 列可用 align: "right" 对齐金额，基础 Dialog 处理窄屏弹窗滚动，关闭时恢复仍在页面上的打开控件焦点。具体层次与动效参数见 design.md 的「控件细节与层次」。
