@@ -4,6 +4,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { money, status, today, type Project } from "./model";
 
 export function Detail({
+  result,
+  remaining,
   row,
   prev,
   next,
@@ -14,6 +16,8 @@ export function Detail({
   change,
   error,
 }: {
+  result: React.ReactNode;
+  remaining: number;
   row: Project;
   prev: boolean;
   next: boolean;
@@ -45,19 +49,24 @@ export function Detail({
       }}
     >
       <div className="review-title">
-        <h2 tabIndex={-1}>
+        <h2 tabIndex={-1} aria-label={row.id + " " + row.name + " " + state + "，剩余 " + remaining + " 条"}>
           {row.reason ? "复核记录" : state === "逾期" || state === "超支" ? "异常复核" : "项目复核"}
         </h2>
-        <Button variant="ghost" size="icon" aria-label="关闭详情" onClick={close}>
+        <span>剩余 {remaining} 条</span>
+        <Button variant="ghost" aria-label="关闭详情" onClick={close}>
           <X />
+          返回列表
         </Button>
       </div>
+      {result}
       <div key={row.id} className="review-scroll">
         <div>{row.id}</div>
-        <h3>{row.name}</h3>
-        <div className="crease-ink balance">
-          {state}
-          <strong>{summary}</strong>
+        <div className="subject">
+          <h3>{row.name}</h3>
+          <div className="crease-ink balance">
+            {state}
+            <strong>{summary}</strong>
+          </div>
         </div>
         <dl>
           {Object.entries({
@@ -70,11 +79,14 @@ export function Detail({
           }).map(([k, v]) => (
             <div key={k}>
               <dt>{k}</dt>
-              <dd>{v}</dd>
+              <dd>
+                {k === "进度" && <progress value={row.progress} max={100} aria-hidden="true" />}
+                {v}
+              </dd>
             </div>
           ))}
         </dl>
-        <label htmlFor="reason">复核原因</label>
+        <label htmlFor="reason">复核原因{!row.reason && <small> 必填</small>}</label>
         <Textarea
           id="reason"
           value={row.reason || draft}
@@ -100,7 +112,7 @@ export function Detail({
           <ChevronRight />
         </Button>
         {!row.reason && (
-          <Button key={row.id} className="col-span-2" onClick={submit}>
+          <Button data-write="" key={row.id} className="col-span-2" onClick={submit}>
             处理并下一条
           </Button>
         )}

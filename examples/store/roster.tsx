@@ -1,3 +1,4 @@
+import { Feedback, useNotice } from "./feedback";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +16,8 @@ export function Roster() {
   const [person, setPerson] = useState(8);
   const [day, setDay] = useState(4);
   const [other, pick] = useState("");
-  const [message, tell] = useState("");
+  const [notice, setNotice] = useNotice();
+  const [editing, open] = useState(false);
   const root = useRef<HTMLElement>(null);
   const { grid, undo } = plans[week] ?? { grid: plan(week), undo: [] };
   const stats = coverage(grid);
@@ -29,31 +31,67 @@ export function Roster() {
   function switchWeek(n: number) {
     setWeek(n);
     pick("");
-    tell("");
+    setNotice(undefined);
+    open(false);
     setDay(4);
   }
   function select(i: number, d: number) {
     setPerson(i);
     setDay(d);
     pick("");
-    tell("");
+    open(false);
   }
   function edit(shift: Shift, swap?: number) {
     if (shift === current) return;
-    save({ ...plans, [week]: { grid: changeShift(grid, day, person, shift, swap), undo: [...undo, grid] } });
+
     pick("");
-    tell(people[person] + (swap === undefined ? " 已改为" + shift : " 与" + people[swap] + " 已调班"));
+    open(false);
+    const next = changeShift(grid, day, person, shift, swap);
+    save({ ...plans, [week]: { grid: next, undo: [...undo, grid] } });
+    setNotice({
+      text:
+        people[person] +
+        (swap === undefined
+          ? (current === "休" && shift === needed ? " 已补" : " 已改为") + shift
+          : " 与" + people[swap] + " 已调班") +
+        " · 缺 " +
+        coverage(next)[day].gap,
+      undo: () => {
+        save((prev) => ({ ...prev, [week]: { grid, undo } }));
+        setDay(day);
+        setPerson(person);
+        find(word);
+        pick("");
+        open(false);
+        setNotice({ text: "已撤销上次排班" });
+        focus(person, day);
+      },
+    });
+    focus(person, day);
   }
   function revert() {
     save({ ...plans, [week]: { grid: undo.at(-1)!, undo: undo.slice(0, -1) } });
     pick("");
-    tell("已撤销上次排班");
+    open(false);
+    setNotice({ text: "已撤销上次排班" });
+    focus(person, day);
   }
   function focus(i: number, d: number) {
-    requestAnimationFrame(() => root.current?.querySelector<HTMLButtonElement>("#cell-" + i + "-" + d)?.focus());
+    requestAnimationFrame(() =>
+      root.current?.querySelector<HTMLButtonElement>("#cell-" + i + "-" + d)?.focus(),
+    );
   }
   return (
-    <main className="roster" ref={root}>
+    <main
+      className="roster"
+      ref={root}
+      onKeyDown={(e) => {
+        if (editing && e.key === "Escape" && !e.nativeEvent.isComposing) {
+          open(false);
+          focus(person, day);
+        }
+      }}
+    >
       <Title title="门店周排班" badge={"缺口 " + stats.reduce((n, x) => n + x.gap, 0) + " 人次"}>
         <div className="push">
           <Button size="sm" variant="outline" onClick={() => switchWeek(week - 1)}>
@@ -82,7 +120,13 @@ export function Roster() {
             if (i >= 0 && !people[person].includes(q.trim())) select(i, day);
           }}
         />
-        <Button size="sm" variant="outline" disabled={!undo.length} onClick={revert}>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!undo.length || !!notice?.undo}
+          data-write=""
+          onClick={revert}
+        >
           撤销
         </Button>
         <div className="push legend">
@@ -138,8 +182,17 @@ export function Roster() {
                       aria-pressed={i === person && day === j}
                       aria-label={name + days[j] + shift}
                       tabIndex={i === person && day === j ? 0 : -1}
-                      onClick={() => select(i, j)}
+                      onClick={() => {
+                        select(i, j);
+                        open(true);
+                        requestAnimationFrame(() =>
+                          root.current
+                            ?.querySelector<HTMLButtonElement>(".changes button:not(:disabled)")
+                            ?.focus(),
+                        );
+                      }}
                       onKeyDown={(e) => {
+                        if (e.nativeEvent.isComposing) return;
                         const n = (
                           {
                             ArrowLeft: [row, j - 1],
@@ -159,6 +212,9 @@ export function Roster() {
                       }}
                     >
                       {shift}
+                      <span className="hours">
+                        {shift === "早班" ? "08:00–16:00" : shift === "晚班" ? "14:00–22:00" : "—"}
+                      </span>
                     </button>
                   </td>
                 ))}
@@ -176,84 +232,104 @@ export function Roster() {
         </div>
       ) : (
         <div className="dock">
-          <div className="summary">
-            <strong>
-              {days[day]} {short(range[day])}
-            </strong>
-            <span data-gap={!!needed}>
-              {needed
-                ? ["早班", "晚班"]
-                    .map((s, i) => (gap[i] ? s + "缺 " + gap[i] + " 人" : ""))
-                    .filter(Boolean)
-                    .join(" · ")
-                : "班次已排满"}
-            </span>
-            <span role="status">{message}</span>
-            {needed && (
-              <>
-                <label className="push">
-                  补班候选
-                  <select
-                    value={current === "休" ? people[person] : ""}
-                    onChange={(e) => {
-                      find("");
-                      select(people.indexOf(e.target.value), day);
+          <Feedback {...{ notice, setNotice }} />
+          {!editing && (!notice || !!needed) && (
+            <div className="summary">
+              <strong>
+                {days[day]} {short(range[day])}
+              </strong>
+              <span data-gap={!!needed}>
+                {needed
+                  ? ["早班", "晚班"]
+                      .map((s, i) => (gap[i] ? s + "缺 " + gap[i] + " 人" : ""))
+                      .filter(Boolean)
+                      .join(" · ")
+                  : "班次已排满"}
+              </span>
+
+              {needed && (
+                <>
+                  <label className="push">
+                    <span className="hint">补班候选</span>
+                    <select
+                      aria-label="补班候选"
+                      value={current === "休" ? people[person] : ""}
+                      onChange={(e) => {
+                        find("");
+                        select(people.indexOf(e.target.value), day);
+                      }}
+                    >
+                      <option value="" disabled>
+                        选择休息人员
+                      </option>
+                      {available.map((s) => (
+                        <option key={s}>{s}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <Button
+                    data-write=""
+                    disabled={current !== "休"}
+                    onClick={() => {
+                      if (current === "休") edit(needed);
                     }}
                   >
-                    <option value="" disabled>
-                      选择休息人员
-                    </option>
-                    {available.map((s) => (
-                      <option key={s}>{s}</option>
-                    ))}
-                  </select>
-                </label>
+                    补{needed}
+                  </Button>
+                </>
+              )}
+            </div>
+          )}
+          {editing && (
+            <div className="changes">
+              <strong>{people[person]}</strong>
+              {shifts.map((s) => (
                 <Button
-                  disabled={current !== "休"}
-                  onClick={() => {
-                    if (current === "休") edit(needed);
-                  }}
+                  size="sm"
+                  variant={current === s ? "secondary" : "outline"}
+                  key={s}
+                  aria-pressed={current === s}
+                  disabled={current === s}
+                  data-write=""
+                  onClick={() => edit(s)}
                 >
-                  安排补班
+                  {s}
                 </Button>
-              </>
-            )}
-          </div>
-          <strong>{people[person]}</strong>
-          {shifts.map((s) => (
-            <Button
-              size="sm"
-              variant={current === s ? "secondary" : "outline"}
-              key={s}
-              aria-pressed={current === s}
-              disabled={current === s}
-              onClick={() => edit(s)}
-            >
-              {s}
-            </Button>
-          ))}
-          <label className="push">
-            调班对象
-            <select value={other} onChange={(e) => pick(e.target.value)}>
-              <option value="">选择店员</option>
-              {candidates.map((name) => (
-                <option key={name} value={name}>
-                  {name} · {grid[people.indexOf(name)][day]}
-                </option>
               ))}
-            </select>
-          </label>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={!other}
-            onClick={() => {
-              const i = people.indexOf(other);
-              edit(grid[i][day], i);
-            }}
-          >
-            交换班次
-          </Button>
+              <label className="push">
+                调班对象
+                <select value={other} onChange={(e) => pick(e.target.value)}>
+                  <option value="">选择店员</option>
+                  {candidates.map((name) => (
+                    <option key={name} value={name}>
+                      {name} · {grid[people.indexOf(name)][day]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <Button
+                size="sm"
+                variant="outline"
+                data-write=""
+                disabled={!other}
+                onClick={() => {
+                  const i = people.indexOf(other);
+                  edit(grid[i][day], i);
+                }}
+              >
+                交换班次
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  open(false);
+                  focus(person, day);
+                }}
+              >
+                收起
+              </Button>
+            </div>
+          )}
         </div>
       )}
     </main>

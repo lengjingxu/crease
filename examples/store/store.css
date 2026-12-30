@@ -78,31 +78,49 @@
 }
 @media (max-width:987px){
  .ledger .scene-picker{display:block;height:44px;max-width:142px}
- .ledger header b,.ledger header:has(.feedback) .scene-picker{display:none}
- .store .purchase td button{height:44px;width:44px}
+ .ledger header b{display:none}
+ .store .purchase td .line button {height:auto;width:100%;min-height:52px}
  .store .purchase table,.store .bills table,.store .purchase tbody,.store .bills tbody {display:block}
  .store :is(.purchase,.bills) thead {display:none}
  .store :is(.purchase,.bills) [data-slot=table-container]{scroll-padding:0}
- .store :is(.purchase,.bills) tbody tr {display:grid;padding:6px 8px;align-items:center;border-bottom:1px solid var(--border)}
- .store :is(.purchase,.bills) tbody td:nth-child(n) {padding:0 2px;width:auto;height:auto;border:none;box-shadow:none}
- .purchase tbody tr {grid-template-columns:28px minmax(0,1fr) 1fr 44px}
- .purchase td:nth-child(4){display:none}
- .purchase td:nth-child(5){grid-column:1/3}
- .purchase td:nth-child(7){grid-column:3/5;grid-row:3}
- .purchase td:nth-child(8){grid-area:3/1/4/3;white-space:normal}
- .purchase td:nth-child(9){grid-area:1/4/2/5}
- .purchase td:nth-child(5)::before{content:"数量"}
- .purchase td:nth-child(6)::before{content:"单价"}
- .purchase td:nth-child(6){grid-column:3/5}
- .purchase td:nth-child(7)::before{content:"小计 ¥"}
- .store .purchase td input {border-color:var(--input);width:100%}
- .store .purchase td:is(:nth-child(5),:nth-child(6)) {display:flex;align-items:center;gap:4px}
- .store .purchase td:is(:nth-child(5),:nth-child(6)) input {width:calc(100% - 34px)}
- .bills tbody tr {grid-template-columns:1fr 1fr 1fr auto;row-gap:4px}
- .bills td:nth-child(5) {grid-column:1/-1;grid-row:3}
- .bills td[colspan]{grid-column:1/-1}
- .bills td:nth-child(2)::before{content:"内 "}
- .bills td:nth-child(7)::before{content:"供 "}
+ .store :is(.purchase,.bills) tbody tr {display:block;padding:0;border-bottom:1px solid var(--border)}
+ .store :is(.purchase,.bills) tbody td:nth-child(n) {display:block;padding:0;width:auto;height:auto;border:none;box-shadow:none;white-space:normal;text-align:left}
+ .store .headline h1,.store .purchase .headline,.store .roster .headline .tally {display:none}
+ .store .bar {gap:6px}
+ .store .order-top {display:flex;gap:4px;align-items:center}
+ .store .order-top button {min-width:44px;padding:0 6px}
+ .store .order-top .expand-order {flex:1}
+ .store .order-top .tally {padding:2px 8px;white-space:normal}
+ .store .purchase .issue {padding:0 6px;justify-content:space-between;background:var(--accent);border-radius:6px}
+ .line {display:grid;grid-template-columns:minmax(0,1fr) 54px 62px 90px;padding:0 6px;align-items:center}
+ .line button {min-height:52px;text-align:right;padding:0 3px;overflow-wrap:anywhere}
+ .line button:first-child {text-align:left}
+ .line button:last-child {display:flex;align-items:center;justify-content:end;gap:4px;font-weight:500}
+ .store .line button svg {margin:0}
+ .line-edit {display:grid;grid-template-columns:1fr 1fr;padding:6px 10px;gap:6px;background:var(--secondary)}
+ .line-edit[data-error=true] {background:var(--accent)}
+ .line-edit>div {grid-column:1/-1;display:flex;align-items:center;gap:6px;justify-content:space-between}
+ .line-edit>div input {width:35%}
+ .line-edit>div span {color:var(--destructive)}
+ .store .line-edit label {display:grid;gap:2px}
+ .store .line-edit input {background:var(--card);border:1px solid var(--input);border-radius:6px;padding:0 8px}
+ .store .line-edit input[aria-invalid=true] {border-color:var(--destructive)}
+ .store .purchase .dock {flex-wrap:nowrap;padding:6px;gap:6px;justify-content:space-between}
+ .store .purchase .dock .push {margin:0 auto 0 0;gap:2px;flex:1}
+ .store .purchase output {font-size:18px}
+ .store .bills .headline {justify-content:space-between;padding:0}
+ .store .bills .bar>span {flex:1}
+ .store .bills .bar input {flex-basis:100%}
+ .store .bills .bar button {padding:0 6px}
+ .pair {display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:10px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ .pair.labels {padding:4px 10px}
+ .pair span:nth-child(2) {text-align:right;color:var(--muted-foreground)}
+ [data-state="差异"] .pair span:nth-child(2), [data-state="未匹配"] .pair span:nth-child(2) {color:var(--destructive)}
+ .store .bills tr[aria-selected=true] {background:var(--secondary);box-shadow:inset 3px 0 var(--ring)}
+ .store .bills .dock {padding:6px;justify-content:space-between}
+ .store .bills .dock button {padding:0 8px}
+ .store .bills select {max-width:100%}
+ .store .bills .summary {font-size:14px}
  .store .bills .dock input {flex-basis:150px}
 }
 @media (max-width:600px){
@@ -112,16 +130,16 @@
  .store .roster .headline .push {width:100%;justify-content:space-between}
  .store .roster .headline button {padding:0 6px}
  .store .dock .push {margin-left:0}
- .store .purchase .dock .push {width:100%;justify-content:end}
+
  .store .dock label {flex:1 1 180px;white-space:nowrap}
  .store .dock select {max-width:100%;flex:1}
- .store .bills .dock label {flex-basis:100%}
+ .store .bills .dock label {flex:1 1 155px;gap:4px}
  .store .purchase .issue {width:100%}
  .store .roster .legend {font-size:12px}
  .store .roster .legend span {padding:0 3px}
 }
 .store .order-fields select {width:100%}
-.store .expand-order,.store .day-picker,.purchase .unit-mobile {display:none}
+.store .expand-order,.store .day-picker {display:none}
 .bills .missing {color:var(--muted-foreground);float:left;display:block;border:1px dashed var(--input);width:78%;text-align:center}
 .store .bills td:nth-child(5){background:color-mix(in srgb,var(--secondary) 40%,transparent)}
 .store .bills tr[data-state="差异"] td:nth-child(5){background:transparent}
@@ -138,13 +156,10 @@
  .store .roster .dock, .store .bills .dock {min-height:52px}
  .store .summary {width:auto;flex:1;flex-wrap:wrap;min-width:340px}
  .store .summary [role=status] {max-width:150px}
- .store .roster .dock>label {margin-left:12px}
  .store .bills .dock input {max-width:260px}
  .store .dock button {height:36px}
 }
 @media(max-width:987px){
- .store .purchase .unit-mobile {display:inline}
- .store .bills .missing{width:65%}
  .store .purchase .dock button{padding-inline:9px}
  .store .bar {padding:0}
  .store .expand-order{display:block;overflow:hidden;text-overflow:ellipsis}
@@ -160,11 +175,10 @@
  .store .roster .legend {display:none}
  .store .roster .dock,.store .roster .summary {gap:4px}
  .store .roster .dock button {padding-inline:8px}
- .store .roster .dock .summary label {flex:1 1 160px}
- .store .roster .dock [role=status]:not(:empty){width:100%}
+
+
  .store .roster .dock .summary strong {font-size:14px}
- .store .roster .headline .push span {font-size:13px}
- .store .purchase td:nth-child(3) {white-space:normal}
+
 }
 @media(min-width:1280px) and (max-height:810px) and (pointer:fine){
  .store main.bills {grid-template-columns:auto 1fr;grid-template-rows:52px minmax(0,1fr) auto;column-gap:24px}
@@ -172,3 +186,150 @@
  .store .bills :is([data-slot=table-container],.dock) {grid-column:1/-1}
  .store .bills .bar {background:none}
 }
+
+.store .changes {display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%}
+.store .hours {display:none}
+.store .line-edit input {min-width:0}
+.store .line-edit label {min-width:0}
+.store .line-edit button {flex:none}
+.store .roster .dock:has(.changes) {align-content:start}
+.store .roster .bar:has(~ .dock .feedback button) button {display:none}
+.store .order-fields input[aria-invalid=true] {border:1px solid var(--destructive)}
+@media(min-width:721px) and (max-width:987px) {
+ .store .roster .summary .push {width:auto}
+ .store .roster .dock {padding-block:4px}
+ .store .roster .legend {margin-left:auto;width:auto}
+}
+@media(max-width:987px) {
+ .store .bills .headline:has(.feedback[data-visible=true]) .tally {display:none}
+ .store .bills .headline .feedback[data-visible=true] {min-height:44px}
+ .store .bills .bar input {min-width:100px}
+ .store .purchase [data-slot=table-container] {scrollbar-gutter:auto}
+ .store .purchase tr[aria-selected=true] {background:var(--secondary)}
+ .store .purchase .line-edit input {height:44px}
+ .line-edit input {min-width:0;max-width:100%}
+ .store .purchase .line button {line-height:20px}
+ .store .line-edit strong {overflow-wrap:anywhere}
+}
+
+.store .dock .feedback {flex:1;justify-content:space-between}
+.store .bills .feedback {font-size:14px}
+.store .bills .headline:has(.feedback[data-visible=true]) .hint {display:none}
+.ledger {height:var(--work-height,100dvh)}
+.ledger .feedback[data-visible=false] {position:absolute;width:1px;height:1px;min-height:0;clip-path:inset(50%);overflow:hidden;padding:0;pointer-events:none}
+.ledger .feedback {background:light-dark(#e6f5f0,#12372e);color:light-dark(#14543f,#c1f5df);gap:6px;min-height:36px;line-height:20px}
+.ledger .feedback button {margin-left:auto}
+.ledger :is(button,nav a) {transition:opacity var(--dur-1) var(--ease-exit)}
+.ledger :is(button,nav a):active:not(:disabled) {opacity:.82;transition:none;box-shadow:inset 0 0 0 100vmax #74869c28}
+.ledger button:focus-visible {outline:2px solid var(--ring)}
+.ledger input::placeholder,.ledger textarea::placeholder {color:var(--muted-foreground);opacity:1}
+.review-title button {padding:0 6px}
+.review-title h2 {font-size:18px}
+.review-title span {font-size:14px}
+.review progress {width:80px;margin-right:10px;accent-color:var(--ring)}
+.review small {font-size:14px;color:var(--destructive)}
+.review .feedback {flex:none;margin:6px 0}
+@media(min-width:988px) and (pointer:fine){
+ .store .purchase>.feedback[data-visible=true] {grid-area:1/1;justify-self:center;align-self:center;z-index:1}
+ .store .purchase .headline {grid-area:1/1}
+ .store .roster .changes {flex-wrap:nowrap}
+}
+@media(max-width:987px){
+ .ledger .scene-picker {font-size:16px;font-weight:600;background:transparent;border:none;padding:0 4px}
+ .ledger :is(input,textarea),.ledger .project,.ledger .pair,.ledger .line,.ledger .line-edit,.review {font-size:16px}
+ .ledger .review {max-height:var(--work-height,100dvh)}
+ .ledger .review-title button {min-height:44px}
+ .store main {padding-bottom:max(6px,env(safe-area-inset-bottom))}
+ .store .dock {position:sticky;bottom:0;z-index:3;background:var(--card)}
+ .store .headline {padding:0}
+ .store .roster .push {margin:0;justify-content:space-between;width:100%}
+ .store .roster .dock {padding:4px 6px}
+ .store .changes label {flex:1 1 170px}
+ .store .changes select {min-width:44px}
+ .store .roster .summary strong {display:none}
+ .store .roster .summary label {margin-left:auto}
+ .store .roster .summary select {flex:1}
+ .store .roster .summary button {padding:0 8px}
+ .store .bills .headline .feedback {flex:auto}
+ .store .bills .dock label select {font-size:16px}
+ .store .bills .bar input {min-width:108px}
+ .store .bills .bar input {flex:1 1 140px}
+ .store .bills .bar>span {flex-basis:60%;font-size:14px}
+ .store .bills .dock label:has([name=bill]) {flex-basis:100%}
+ .ledger:not(.store) main {grid-template-rows:auto auto auto minmax(0,1fr) auto}
+ .ledger:not(.store) .headline {grid-row:2;padding:0}
+ .ledger:not(.store) .headline :is(h1,.counts) {display:none}
+ .ledger .filters {grid-row:1;padding:0}
+ .ledger .tools {width:100%;justify-content:space-between;gap:0}
+ .ledger .tools button {padding:0 6px}
+ .ledger .tools button[aria-pressed=true] {box-shadow:inset 0 -2px var(--signal)}
+ .ledger .mobile-scope {min-height:44px}
+ .ledger .ledger-grid tbody tr {grid-template-rows:24px 24px;padding:5px 0}
+ .ledger:not(.store) header:has(.feedback[data-visible=true]) {flex-wrap:wrap}
+ .ledger:not(.store):has(header .feedback[data-visible=true]) {grid-template-rows:auto minmax(0,1fr)}
+ .ledger header .feedback {order:1;flex-basis:100%}
+ .ledger .review-title {min-height:48px}
+ .review .subject {display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+ .review .subject h3 {margin:0;overflow-wrap:anywhere}
+ .review .balance {display:flex;gap:6px;align-items:center;padding:4px 10px;margin:0;flex:none}
+ .review .balance strong {font-size:16px;line-height:30px}
+ .review dl div {padding:8px 0}
+ .review textarea {min-height:88px}
+}
+@media(max-width:720px){
+ .store .roster table thead {display:none}
+ .store .roster [data-slot=table-container] {scroll-padding:0}
+ .store .roster .hours {display:inline;margin-left:auto;font-variant-numeric:tabular-nums}
+ .store .roster button[data-shift] {display:flex;align-items:center;padding:0 12px;font-size:16px}
+ .store .roster .summary label {flex:1 1 88px}
+ .store .roster .summary {flex-wrap:nowrap}
+ .store .roster .summary [data-gap] {max-width:40%}
+
+ .store .roster .changes button {padding:0 8px}
+ .store .roster .bar input {flex:1 1 110px}
+ .store .roster .day-picker {font-size:16px}
+}
+@media(max-width:370px){
+ .store .purchase .dock button {padding:0 6px}
+ .store .purchase .dock {gap:4px;padding-inline:2px}
+ .line {grid-template-columns:1fr 44px 58px 81px;padding:0}
+ .line button:last-child {gap:1px}
+ .ledger .tools button {padding:0 4px}
+ .store .bills .bar>span {flex-basis:56%}
+ .store .bills .bar button {padding:0 4px}
+ .ledger .review {padding-inline:8px}
+ .ledger .review-title {gap:2px}
+}
+@media(min-width:840px) and (max-width:987px){
+ .store main:is(.purchase,.bills){display:grid;grid-template-columns:minmax(480px,1fr) 320px;gap:0 12px;grid-template-rows:repeat(9,auto) minmax(0,1fr) auto}
+ .store :is(.purchase,.bills)>* {grid-column:1/-1}
+ .store :is(.purchase,.bills)>[data-slot=table-container]{grid-column:1;grid-row:10;min-height:0;height:100%}
+ .store main:is(.purchase,.bills)>:is(.bar,.order-top,.issue,.headline,.feedback){margin-bottom:6px}
+ .store .bills .bar>span {flex-basis:auto}
+ .store .bills .bar input {max-width:280px}
+ .store .purchase .dock {grid-row:11}
+ .store .order-side,.store .bills .dock {grid-column:2;grid-row:10;align-self:start;padding:10px;background:var(--card);border-radius:8px}
+ .store .bills .dock label {flex-basis:100%;white-space:nowrap;gap:4px}
+ .store .bills .dock select {flex:1;min-width:44px}
+ .store .roster table {min-width:0}
+ .ledger.inspecting {--side:332px!important}
+ .ledger .review {position:absolute;top:180px;bottom:10px;right:12px;width:320px;border-radius:10px;box-shadow:var(--crease-glass-shadow);padding-inline:8px}
+}
+@media(max-height:520px) and (max-width:987px){
+ .ledger {grid-template-rows:auto minmax(0,1fr)}
+ .ledger:has(:is(input,textarea):focus) header,.store .purchase:focus-within .order-top,.store .purchase:has(.line-edit :focus) .bar {display:none}
+ .ledger .review-actions {grid-template-columns:1fr 1fr;gap:4px;padding-top:4px}
+ .store .dock {position:static}
+ .review .feedback {margin:0}
+}
+@media(prefers-reduced-motion:reduce){.ledger :is(button,nav a){transition:none}}
+.line-head {display:grid;grid-template-columns:1fr 116px 90px;text-align:right;padding:2px 12px 2px 10px;color:var(--muted-foreground)}
+.line-head span:first-child {text-align:left}
+.line-head span:last-child {padding-right:18px}
+@media(max-width:370px){.line-head{grid-template-columns:1fr 102px 73px}}
+@media(min-width:840px) and (max-width:987px){
+ .store .purchase .line-head,.store .bills .labels {grid-column:1}
+}
+.ledger .review progress {appearance:none;height:6px;border:none;overflow:hidden;border-radius:4px;background:var(--muted)}
+.ledger .review progress::-webkit-progress-bar {background:var(--muted)}
+.ledger .review progress::-webkit-progress-value {background:light-dark(#3177c2,#8fc2ff)}
