@@ -23,7 +23,7 @@
 .ledger header > button,
 .ledger footer button,
 .mobile-scope button,
-.feedback button { display: grid; place-items: center; flex: none; height: 44px; min-width: 44px; border-radius: 8px; }
+.feedback button { display: grid; place-items: center; flex: none; }
 .ledger nav button svg,
 .ledger header svg,
 .ledger footer svg { width: 20px; stroke-width: 1.7; }
@@ -33,19 +33,19 @@
 .ledger main { grid-column: 2; min-width: 0; display: grid; grid-template-rows: 44px 40px minmax(0, 1fr) 44px; padding: 0 var(--gap); }
 .headline { gap: 16px; }
 .headline h1 { font: 600 28px/36px var(--font-cjk); }
-.counts { gap: 0; border-radius: 20px; white-space: nowrap; }
-.counts span { padding: 0 12px; line-height: 18px; margin: 4px 0; }
+.counts { gap: 0; }
+.counts span { padding: 0 12px; line-height: 18px; }
 .counts span + span { border-left: 1px solid var(--border); }
 .tools { margin-left: auto; }
 .tools button { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
 .filters { background: var(--crease-glass); border-radius: 8px 8px 0 0; box-shadow: var(--crease-glass-shadow); padding: 0 4px; min-width: 0; }
 .lookup { position: relative; flex: 1; max-width: 280px; }
 .lookup svg { position: absolute; left: 9px; color: var(--muted-foreground); }
-.lookup input { height: 32px; padding-left: 34px; background: var(--card); }
+.lookup input { padding-left: 34px; background: var(--card); }
 .choice { position: relative; display: flex; min-width: 0; }
 .choice svg { position: absolute; right: 10px; top: 50%; translate: 0 -50%; pointer-events: none; }
 .ledger select,
-.ledger-dialog select { border: 1px solid var(--input); border-radius: 6px; background: var(--card); padding: 0 8px; min-width: 0; height: 32px; }
+.ledger-dialog select { border: 1px solid var(--input); background: var(--card); padding: 0 8px; }
 .choice select { appearance: none; width: 100%; padding: 0 30px 0 12px; }
 .filters .choice { width: clamp(122px, 10vw, 160px); }
 .grid-area { min-height: 0; min-width: 0; position: relative; height: round(down, 100%, var(--row)); margin-right: var(--side); background: var(--background); border-radius: 6px; box-shadow: 0 0 0 1px var(--border); }
@@ -65,7 +65,7 @@
 .ledger-grid :is(td, th):nth-child(2) { left: 40px; }
 .ledger-grid :is(td, th):nth-child(3) { left: 140px; }
 .ledger-grid :is(td, th):last-child { right: 0; text-align: center; }
-.ledger-grid button { min-height: var(--hit); min-width: var(--hit); border-radius: 4px; vertical-align: middle; }
+.ledger-grid :is([role="checkbox"],.project,th button) { min-height: var(--hit); min-width: var(--hit); border-radius: 4px; vertical-align: middle; }
 .ledger-grid button:not([role="checkbox"]):hover:not(:disabled),
 .ledger :is(header, footer, nav, .mobile-scope) button:hover:not(:disabled) { background-color: var(--accent); color: var(--accent-foreground); }
 .ledger-grid [role="checkbox"] { border: 0; background: transparent; box-shadow: none; translate: none; position: relative; }
@@ -75,7 +75,7 @@
 .ledger-grid [data-state="indeterminate"] svg { display: none; }
 .ledger-grid [data-state="indeterminate"] span::after { content: ""; height: 2px; width: 9px; background: currentColor; }
 .ledger-grid th button { display: flex; align-items: center; gap: 2px; width: 100%; }
-.ledger-grid [data-col="actions"] button { padding: 0 8px; }
+.ledger-grid [data-col="actions"] .crease-control { padding: 0 8px; }
 .ledger-grid [data-col="actions"] button + button { margin-left: 4px; }
 .ledger-grid :is([data-col="budget"], [data-col="actual"], [data-col="progress"]) { text-align: right; }
 
@@ -83,8 +83,7 @@
 .ledger-grid th:is([data-col="budget"], [data-col="actual"], [data-col="progress"]) svg { order: -1; }
 .ledger-grid .project { display: block; text-align: left; width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .ledger-grid .project:focus-visible { white-space: normal; overflow-wrap: anywhere; }
-.ledger-grid input { height: var(--hit); }
-.flag { display: inline-flex; align-items: center; gap: 5px; vertical-align: middle; }
+.flag { display: flex; width: fit-content; gap: 5px; }
 .flag svg { color: #925008; fill: #f4b24342; }
 .dark .flag svg { color: #f6bd70; }
 .empty { position: absolute; inset: var(--row) 0 0; display: grid; place-content: center; text-align: center; gap: 12px; }
@@ -105,15 +104,13 @@
 .review label { display: block; margin: 12px 0 5px; }
 .review textarea { max-height: 150px; resize: vertical; }
 .review-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 10px; }
-.review-actions button { height: 40px; }
 .ledger [role="alert"] { color: var(--destructive); }
 .feedback { padding: 0 10px; border-radius: 8px; background: var(--secondary); font-weight: 500; }
 .feedback button { text-decoration: underline; }
 .ledger-dialog form,
 .ledger-dialog form label { display: grid; gap: 8px; min-width: 0; }
 .ledger-dialog form { gap: 14px; }
-.ledger-dialog select { width: 100%; height: 44px; }
-.ledger-dialog input { height: 44px; }
+.ledger-dialog select { width: 100%; }
 .saved-view { flex-wrap: wrap; gap: 4px; }
 .saved-view button:first-child { flex: 1; }
 .ledger.roomy { --row: 48px; --hit: 44px; }
@@ -127,7 +124,6 @@
 @media (any-pointer: coarse), (max-width: 987px) {
   .ledger { --row: 48px; --hit: 44px; }
   .ledger main { grid-template-rows: auto auto minmax(0, 1fr) 48px; }
-  .ledger :is(.filters, .tools, .review-actions, footer) :is(button, select, input) { min-height: 44px; }
   .ledger-grid col:first-child { width: 44px !important; }
   .ledger-grid td:nth-child(2),
   .ledger-grid th:nth-child(2) { left: 44px; }
@@ -173,7 +169,6 @@
   .ledger-grid [data-col="actions"] { grid-area: 1/4/3/5; }
   .ledger-grid [data-col="actions"] button:first-child { display: none; }
   .ledger-grid [data-col="actions"] button + button { margin: 0; }
-  .ledger-grid [data-col="actions"] svg { margin: auto; }
   .ledger footer { min-height: 48px; padding-bottom: env(safe-area-inset-bottom); }
   .ledger footer select { padding: 0 1px; }
   .review { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
@@ -204,7 +199,6 @@
   .review h3 { margin-bottom: 6px; }
   .balance { margin-bottom: 4px; padding: 7px 12px; }
   .review-actions { gap: 6px; }
-  .review-actions button { height: 36px; }
   .review label { margin: 6px 0 3px; }
 }
 @media (min-width: 1360px) and (any-pointer: coarse) {
@@ -215,9 +209,6 @@
   .ledger-grid tbody tr td[data-col="name"] { align-self: start; height: 26px; }
   .ledger-grid .project:hover:not(:disabled) { background: transparent; }
   .ledger header .feedback { font-size: 14px; line-height: 20px; min-width: 0; }
-}
-@media (any-pointer: coarse), (max-width: 987px) {
-  .ledger :is(.filters, .tools, footer) :is(button, select) { min-width: 44px; }
 }
 @media (min-width: 988px) {
   .ledger-grid :is(td, th):nth-child(3) { border-right: 1px solid var(--border); }

@@ -15,7 +15,7 @@ export function Title({
       <h1 tabIndex={-1} className="crease-engraved">
         {title}
       </h1>
-      <span className="crease-ink tally" tabIndex={-1} role={announce ? "status" : undefined}>
+      <span className="crease-ink tally crease-tag" tabIndex={-1} role={announce ? "status" : undefined}>
         {badge}
       </span>
       {children}

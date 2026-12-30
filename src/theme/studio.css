@@ -66,10 +66,8 @@
   padding-bottom: 5px;
   flex-shrink: 0;
 }
-.studio [data-slot="button"] {
+.studio [data-slot="button"].crease-control {
   font-size: 14px;
-  border-radius: 8px;
-  height: 36px;
   padding-inline: 14px;
   gap: 8px;
   font-weight: 400;

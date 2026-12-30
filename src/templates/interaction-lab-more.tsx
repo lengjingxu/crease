@@ -219,9 +219,8 @@ export function BubblesSection() {
             value={draft}
             onChange={e => setDraft(e.target.value)}
             placeholder="写一句话发送，看回复的点阵等待与逐字到达"
-            className="h-11"
           />
-          <Button type="submit" className="min-h-11 shrink-0">
+          <Button type="submit" className="shrink-0">
             <Send />发送
           </Button>
         </form>
@@ -593,8 +592,7 @@ function DeleteCard({ mode, title, meta }: { mode: DeleteMode; title: string; me
           )}
           <Button
             variant="ghost"
-            size="icon"
-            className="absolute right-2 bottom-2 z-30 min-h-11 min-w-11"
+            size="icon" className="absolute right-2 bottom-2 z-30"
             aria-label={`删除卡片：${title}`}
             onClick={run}
             disabled={phase !== "idle"}
@@ -613,7 +611,7 @@ export function DeleteSection() {
     <Section no="014" title="卡片的四种消失">
       <div className="mb-4 flex items-center justify-between">
         <p className="crease-caption">一个产品只选一种消失方式；补位在特效播完前就开始。</p>
-        <Button variant="outline" className="min-h-11" onClick={() => setResetKey(k => k + 1)}>
+        <Button variant="outline" onClick={() => setResetKey(k => k + 1)}>
           <RotateCcw />恢复全部
         </Button>
       </div>
@@ -730,8 +728,7 @@ export function ContinuitySection() {
               <p className="crease-caption mt-0.5">同一张卡片，长成详情；背后页面缩到 0.94 并压暗</p>
             </div>
             <Button
-              variant="outline"
-              className="min-h-11 shrink-0"
+              variant="outline" className="shrink-0"
               aria-expanded={open}
               onClick={() => setOpen(v => !v)}
             >
@@ -772,12 +769,11 @@ function ToastButtons() {
   const { toast, notify } = useToast();
   return (
     <div className="flex flex-wrap gap-3">
-      <Button className="min-h-11" onClick={() => toast("设置已保存")}>
+      <Button onClick={() => toast("设置已保存")}>
         <Check />状态提示
       </Button>
       <Button
         variant="outline"
-        className="min-h-11"
         onClick={() =>
           notify({
             title: "导出完成",
@@ -791,7 +787,6 @@ function ToastButtons() {
       </Button>
       <Button
         variant="ghost"
-        className="min-h-11"
         onClick={() =>
           notify({
             title: "成员邀请",
@@ -831,7 +826,7 @@ function ProgressToastDemo() {
   return (
     <div className="relative mt-5 h-44 overflow-hidden rounded-2xl border bg-white/50">
       <div className="absolute bottom-4 left-4">
-        <Button variant="outline" className="min-h-11" onClick={startExport}>
+        <Button variant="outline" onClick={startExport}>
           <Download />进度型：导出 1,240 行
         </Button>
       </div>
@@ -959,7 +954,7 @@ export function LoadingSection() {
       <div className="grid gap-5 lg:grid-cols-2">
         <div>
           <div className="mb-4 flex items-center gap-4">
-            <Button className="min-h-11" onClick={run} disabled={loading}>
+            <Button onClick={run} disabled={loading}>
               <RotateCcw className={loading ? "animate-spin" : undefined} />
               重新加载
             </Button>
@@ -996,7 +991,7 @@ export function LoadingSection() {
             <p className="text-sm font-medium">按钮内转轮</p>
             <p className="crease-caption mt-1">图标本身就是同步含义：从按下起转、至少转满一整圈，标签与宽度不变。</p>
             <div className="mt-4 flex items-center gap-4">
-              <Button variant="outline" className="min-h-11" onClick={runSync} disabled={syncing} aria-busy={syncing}>
+              <Button variant="outline" onClick={runSync} disabled={syncing} aria-busy={syncing}>
                 <RotateCcw className={syncing ? "animate-spin" : undefined} style={syncing ? { animationDuration: "640ms", animationTimingFunction: "cubic-bezier(0.3, 0.7, 0.4, 1)" } : undefined} />
                 同步数据
               </Button>

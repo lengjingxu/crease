@@ -77,7 +77,12 @@ function Choice({
 }) {
   return (
     <label className="choice">
-      <select aria-label={label} value={value} onChange={(e) => change(e.target.value)}>
+      <select
+        className="crease-control"
+        aria-label={label}
+        value={value}
+        onChange={(e) => change(e.target.value)}
+      >
         <option value="">{label}</option>
         {items.map((v) => (
           <option key={v}>{v}</option>
@@ -365,6 +370,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
   }
   const rail = (name: string, icon: ReactNode, action: () => void, chosen = false) => (
     <button
+      className="crease-icon"
       key={name}
       aria-label={name}
       title={name}
@@ -431,7 +437,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
           <h1 tabIndex={-1} className="crease-engraved">
             项目台账
           </h1>
-          <div className={active ? "counts" : "counts crease-ink"}>
+          <div className={active ? "counts crease-tag" : "counts crease-tag crease-ink"}>
             <span>全部 {rows.length.toLocaleString("en-US")}</span>
             <span>异常 {count}</span>
             <span>已选 {selected.size}</span>
@@ -521,12 +527,13 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
         {mobile && (
           <div className="mobile-scope">
             <button
+              className="crease-control"
               onClick={() => select(pageIds, !pageIds.every((id) => selected.has(id)))}
               disabled={!pageIds.length}
             >
               {pageIds.length && pageIds.every((id) => selected.has(id)) ? "取消本页" : "全选本页"}
             </button>
-            <button onClick={() => show("筛选与排序")}>
+            <button className="crease-control" onClick={() => show("筛选与排序")}>
               {[q.owner, q.kind, q.review, q.from, q.to].filter(Boolean).join(" · ") || "全部条件"} ·{" "}
               {columns[q.sort][0]}
               {q.direction > 0 ? "↑" : q.direction < 0 ? "↓" : ""}
@@ -576,6 +583,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
             <span className="unit"> 条</span>
           </span>
           <select
+            className="crease-control"
             aria-label="每页条数"
             value={q.size}
             onChange={(e) => query({ ...q, size: Number(e.target.value) })}
@@ -587,10 +595,20 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
               </option>
             ))}
           </select>
-          <button aria-label="上一页" disabled={current === 1} onClick={() => page(current - 1)}>
+          <button
+            className="crease-icon"
+            aria-label="上一页"
+            disabled={current === 1}
+            onClick={() => page(current - 1)}
+          >
             <ChevronLeft />
           </button>
-          <select aria-label="当前页" value={current} onChange={(e) => page(Number(e.target.value))}>
+          <select
+            className="crease-control"
+            aria-label="当前页"
+            value={current}
+            onChange={(e) => page(Number(e.target.value))}
+          >
             {Array.from({ length: pages }, (_, i) => (
               <option key={i} value={i + 1}>
                 {i + 1}
@@ -599,7 +617,12 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
               </option>
             ))}
           </select>
-          <button aria-label="下一页" disabled={current === pages} onClick={() => page(current + 1)}>
+          <button
+            className="crease-icon"
+            aria-label="下一页"
+            disabled={current === pages}
+            onClick={() => page(current + 1)}
+          >
             <ChevronRight />
           </button>
         </footer>
@@ -665,6 +688,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
               <label>
                 排序字段
                 <select
+                  className="crease-control"
                   value={filters.sort}
                   onChange={(e) => setFilters({ ...filters, sort: e.target.value as Field })}
                 >
@@ -678,6 +702,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
               <label>
                 排序方向
                 <select
+                  className="crease-control"
                   value={filters.direction}
                   onChange={(e) => setFilters({ ...filters, direction: +e.target.value })}
                 >
@@ -707,7 +732,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
               </label>
               <label>
                 负责人
-                <select name="owner" defaultValue={target.owner}>
+                <select className="crease-control" name="owner" defaultValue={target.owner}>
                   {owners.map((v) => (
                     <option key={v}>{v}</option>
                   ))}
@@ -753,7 +778,7 @@ export function Ledger({ nav, mobile: picker, dark, setDark }: ShellProps) {
               ) : (
                 <label>
                   分派给
-                  <select name="owner">
+                  <select className="crease-control" name="owner">
                     {owners.map((v) => (
                       <option key={v}>{v}</option>
                     ))}

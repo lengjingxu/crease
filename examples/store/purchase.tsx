@@ -288,7 +288,7 @@ export function Purchase() {
           >
             {expanded ? "收起" : order.store} · {order.due.slice(5).replace("-", "/")} 交货
           </Button>
-          <span tabIndex={-1} role="status" className="tally crease-ink">
+          <span tabIndex={-1} role="status" className="tally crease-ink crease-tag">
             {status}
           </span>
           {saved && (
@@ -303,7 +303,11 @@ export function Purchase() {
           <label key={k}>
             {labels[k]}
             {k === "payment" ? (
-              <select value={order.payment} onChange={(e) => patch({ payment: e.target.value })}>
+              <select
+                className="crease-control"
+                value={order.payment}
+                onChange={(e) => patch({ payment: e.target.value })}
+              >
                 <option>月结</option>
                 <option>现结</option>
               </select>

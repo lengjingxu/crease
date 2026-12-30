@@ -56,7 +56,7 @@ export function ChoiceSection() {
         <div className="crease-glass rounded-2xl p-5">
           <label htmlFor="city-select" className="text-sm font-medium">所在城市</label>
           <Select value={city} onValueChange={setCity}>
-            <SelectTrigger id="city-select" className="mt-4 h-11 w-full">
+            <SelectTrigger id="city-select" className="mt-4 w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -351,11 +351,11 @@ export function RingSection() {
           </div>
         ))}
         <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2">
-          <Button variant="outline" size="icon" className="min-h-11 min-w-11 rounded-full" aria-label="上一张" onClick={() => snapTo(snap(anim.current.offset - RING_STEP))}>
+          <Button variant="outline" size="icon" aria-label="上一张" onClick={() => snapTo(snap(anim.current.offset - RING_STEP))}>
             <ChevronLeft />
           </Button>
           <span className="crease-caption w-20 text-center" role="status">当前：<span ref={frontLabelRef}>{ringData[0].label}</span></span>
-          <Button variant="outline" size="icon" className="min-h-11 min-w-11 rounded-full" aria-label="下一张" onClick={() => snapTo(snap(anim.current.offset + RING_STEP))}>
+          <Button variant="outline" size="icon" aria-label="下一张" onClick={() => snapTo(snap(anim.current.offset + RING_STEP))}>
             <ChevronRight />
           </Button>
         </div>
@@ -414,8 +414,8 @@ export function EmptySection() {
               <h3 className="mt-3 text-base font-medium">还没有任务</h3>
               <p className="crease-caption mt-1">创建第一个任务，开始安排本周的工作。</p>
               <div className="mt-4 flex gap-2">
-                <Button className="min-h-11">创建任务</Button>
-                <Button variant="ghost" className="min-h-11">导入</Button>
+                <Button>创建任务</Button>
+                <Button variant="ghost">导入</Button>
               </div>
             </div>
           </div>
@@ -444,7 +444,7 @@ export function EmptySection() {
               <div className="ilab-empty-in py-5 text-center" role="status">
                 <p className="text-sm font-medium">没有成员匹配「{query}」</p>
                 <p className="crease-caption mt-1">检查拼写，或清除搜索看全部成员。</p>
-                <Button variant="outline" size="sm" className="mt-3 min-h-11" onClick={() => setQuery("")}>清除搜索</Button>
+                <Button variant="outline" size="sm" className="mt-3" onClick={() => setQuery("")}>清除搜索</Button>
               </div>
             )}
           </div>
@@ -457,7 +457,7 @@ export function EmptySection() {
                 <Inbox className="size-[22px] text-muted-foreground" />
               </span>
               <p className="flex-1 text-sm font-medium">还没有成员加入</p>
-              <Button variant="ghost" size="sm" className="min-h-11">邀请</Button>
+              <Button variant="ghost" size="sm">邀请</Button>
             </div>
           </div>
           <div>
@@ -476,14 +476,14 @@ export function EmptySection() {
                     <p className="text-sm font-medium">动态没有加载出来</p>
                     <p className="crease-caption mt-1">连接中断了。已加载的内容都在，什么都没丢。</p>
                   </div>
-                  <Button variant="outline" size="sm" className="min-h-11 shrink-0" onClick={retryLoad}>
+                  <Button variant="outline" size="sm" className="shrink-0" onClick={retryLoad}>
                     <RotateCcw />重试
                   </Button>
                 </div>
               ) : (
                 <div className="flex items-center justify-between">
                   <p className="text-sm">动态已加载 · 共 24 条</p>
-                  <Button variant="ghost" size="sm" className="min-h-11" onClick={retryLoad}>重新加载</Button>
+                  <Button variant="ghost" size="sm" onClick={retryLoad}>重新加载</Button>
                 </div>
               )}
             </div>
@@ -497,7 +497,7 @@ export function EmptySection() {
                 <p className="crease-caption mt-1">{access === "sent" ? "申请已发出，管理员通过后会通知你。" : "由财务组管理。申请通过后即可查看。"}</p>
               </div>
               {access === "none" ? (
-                <Button size="sm" className="min-h-11 shrink-0" onClick={() => setAccess("sent")}>申请权限</Button>
+                <Button size="sm" className="shrink-0" onClick={() => setAccess("sent")}>申请权限</Button>
               ) : (
                 <span className="flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-medium text-emerald-600" role="status">
                   <Check className="size-4" />已申请

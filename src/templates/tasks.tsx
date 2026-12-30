@@ -127,7 +127,7 @@ export function TasksTemplate() {
 
     <div className="flex flex-wrap items-center justify-between gap-4">
       <h2 className="text-xl font-medium">迭代任务 <span className="ml-2 text-sm font-normal text-muted-foreground">{visible.length} 项</span></h2>
-      <Input aria-label="搜索任务" placeholder="搜索任务或负责人" value={query} onChange={e => setQuery(e.target.value)} className="h-11 w-full sm:w-64" />
+      <Input aria-label="搜索任务" placeholder="搜索任务或负责人" value={query} onChange={e => setQuery(e.target.value)} className="w-full sm:w-64" />
     </div>
     <p role="status" className="text-xs text-muted-foreground">{filtered ? "搜索时暂停拖拽，清空关键词后可调整顺序。" : "拖动卡片左上角的把手调整顺序或跨列移动；Esc 取消。"}</p>
 
@@ -192,7 +192,7 @@ export function TasksTemplate() {
               <button onClick={() => { setEditing(task); setCreate(true); }} className="mt-5 flex w-full items-start justify-between gap-3 text-left"><h4 className="text-lg leading-7 font-medium">{task.title}</h4><ArrowUpRight className="mt-1 size-4 shrink-0 text-muted-foreground" /></button>
               <p className="mt-3 text-sm leading-7 text-muted-foreground">{task.note}</p>
               <div className="my-5 flex items-center justify-between border-t pt-4 text-xs text-muted-foreground"><span className="flex items-center gap-2"><span className="grid size-7 place-items-center rounded-full bg-secondary text-secondary-foreground">{task.owner[0]}</span>{task.owner}</span><span>{task.due.slice(5).replace("-", "月")}日</span></div>
-              <Select value={task.stage} onValueChange={v => move(task, v as Stage)}><SelectTrigger className="min-h-11 w-full" aria-label={"移动任务：" + task.title}><SelectValue /></SelectTrigger><SelectContent>{stages.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select>
+              <Select value={task.stage} onValueChange={v => move(task, v as Stage)}><SelectTrigger className="w-full" aria-label={"移动任务：" + task.title}><SelectValue /></SelectTrigger><SelectContent>{stages.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select>
             </article>;
           })}
           {!visible.some(t => t.stage === stage) && <div className="rounded-2xl border border-dashed px-5 py-12 text-center text-sm text-muted-foreground">{query ? "没有匹配的任务" : "这一列还没有任务"}</div>}
@@ -212,7 +212,7 @@ export function TasksTemplate() {
           toast(editing ? "任务已更新。" : "任务已添加到待开始。");
           setCreate(false);
         }}>
-          {[{ name: "title", label: "任务名称", value: editing?.title }, { name: "owner", label: "负责人", value: editing?.owner }, { name: "due", label: "截止日期", value: editing?.due || "2026-10-28" }, { name: "note", label: "任务说明", value: editing?.note }].map(field => <label key={field.name} className="block space-y-2 text-sm"><span>{field.label}</span><Input name={field.name} type={field.name === "due" ? "date" : "text"} defaultValue={field.value} required={field.name !== "note"} maxLength={field.name === "note" ? 200 : 80} className="h-11" /></label>)}
+          {[{ name: "title", label: "任务名称", value: editing?.title }, { name: "owner", label: "负责人", value: editing?.owner }, { name: "due", label: "截止日期", value: editing?.due || "2026-10-28" }, { name: "note", label: "任务说明", value: editing?.note }].map(field => <label key={field.name} className="block space-y-2 text-sm"><span>{field.label}</span><Input name={field.name} type={field.name === "due" ? "date" : "text"} defaultValue={field.value} required={field.name !== "note"} maxLength={field.name === "note" ? 200 : 80} /></label>)}
           <Button className="w-full" type="submit">{editing ? "保存任务" : "创建任务"}</Button>
         </form>
       </DialogContent>
