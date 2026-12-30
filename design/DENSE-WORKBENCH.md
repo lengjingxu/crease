@@ -134,6 +134,12 @@
 
 ## 组件与实现边界
 
+独立示例 [项目台账](../examples/ledger.html) 让项目管理员从异常列表逐条核对、填写原因并进入下一条。浏览器入口为 `/examples/ledger.html`，可用 `#P-0042` 直达详情。使用 [本地模型](../examples/ledger/model.ts)、[紧凑表格](../examples/ledger/grid.tsx)、[复核面板](../examples/ledger/detail.tsx) 和 [页面状态](../examples/ledger/main.tsx)。原 `/examples/library.html#admin` 用于概览。
+
+- 单击项目或按 Enter 侧看，方向键移行或移列，空格勾选，F2 编辑名称，负责人单元格可双击修改。按 Enter 保存名称，Esc 取消。显示设置可扩大行高或在侧看时保留全部列。手机在筛选面板内排序。
+- 样本在内存中同步处理，支持本页或全部未复核结果的勾选、排除、分派、复核和撤销最近一次操作。已复核项可从视图管理查看。个人视图在本机保存查询、排序、每页条数、密度和列模式，列序和列宽采用上表的固定规则。
+- 真实接入仍需提供身份隔离、服务端查询、写入持久化、并发版本校验、权限变化确认和批量部分失败重试。离线示例没有这些服务，也不模拟网络延迟。
+
 沿用 [唯一主题入口](../src/theme/crease.css) 与仓库 [shadcn/ui](../src/components/ui/)。使用 Table、Checkbox、Button、Input、Select、Tooltip、Dialog、AlertDialog 和现有反馈组件。原 `.crease-data-table` 表头高 52px、单元格左右各 16px。接入时将紧凑尺寸限定在台账容器内，保持原组件在概览、触屏及其他页面的尺寸。
 
 [DataTable](../src/components/kit/data-table.tsx) 提供本地五条分页示例。[ListDetail 与 useListHistory](../src/components/kit/list-detail.tsx) 可参考主从结构和窗口焦点恢复。台账需自行接入受控查询、表体滚动、冻结列、键盘导航、保存视图、行内写入、权限和批量任务。虚拟列表按稳定 ID 等待行挂载后再定位。
