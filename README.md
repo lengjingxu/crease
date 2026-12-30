@@ -13,8 +13,15 @@
 | 本地入口 | 适合核对 |
 | --- | --- |
 | /examples/theme.html | [最小示例](examples/theme.tsx) 的材质、字体、明暗切换和表单。设计语言页的“复制完整主题”只复制 [主题 CSS](src/theme/crease.css) |
+| /examples/ledger.html | [高密度项目台账](examples/ledger/main.tsx) 的异常比对、连续复核、批量分派和键盘操作 |
 | /examples/library.html | [组件库](examples/library.tsx) 的壳、控件和局部交互。管理后台演示列表与详情的跨页恢复，其他场景按需接入 |
 | / | 三组参考研究与原主题的比例、构图和光影。工作页按任务安排信息顺序 |
+
+## 高密度项目台账
+
+开发时打开 `/examples/ledger.html`。运行 `npm run export:ledger`，双击 `output/ledger/examples/ledger.html` 即可离线使用。运行 `node --test tests/*.test.mjs` 和 `node tests/verify-ledger.mjs` 检查样本、连续处理与单文件依赖。
+
+默认列出 63 条待复核异常。单击「纸桥地图」查看超支金额，填写原因后选择「处理并下一条」。按 Esc 回到列表。勾选表头只选本页，再点「选择全部筛选结果」才跨页。数据为虚构样本，刷新重置业务变更，主动保存的视图留在本机浏览器。详见[台账规范与示例边界](design/DENSE-WORKBENCH.md#组件与实现边界)。
 
 ## 项目管理工作页
 

@@ -4,9 +4,12 @@ import tailwindcss from "@tailwindcss/vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
 import { fileURLToPath, URL } from "node:url";
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss(), viteSingleFile()],
   publicDir: false,
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
-  build: { outDir: "output/portable", rollupOptions: { input: "examples/library.html" } },
-});
+  build: {
+    outDir: mode === "ledger" ? "output/ledger" : "output/portable",
+    rollupOptions: { input: mode === "ledger" ? "examples/ledger.html" : "examples/library.html" },
+  },
+}));

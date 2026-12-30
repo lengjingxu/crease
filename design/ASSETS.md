@@ -13,6 +13,8 @@
 | [项目管理](../src/templates/admin.tsx) 与 [列表详情](../src/components/kit/list-detail.tsx) | 三项摘要、桌面分栏、手机详情、每页四条、跨页定位 | 业务字段、路由适配、查询隐私、账号隔离、远程读写与失败处理 |
 | [反馈组件](../src/components/kit/feedback.tsx) 与 [通知](../src/components/kit/toast.tsx) | 加载、空、错误视图，同步确认回调，Toast 与带动作的通知 | 计时、防重、真实请求、取消、错误重试、撤销与数据一致性 |
 
+独立的[高密度项目台账](DENSE-WORKBENCH.md#组件与实现边界)位于 `/examples/ledger.html`。运行 `npm run export:ledger` 生成 `output/ledger/examples/ledger.html`，不覆盖组件库单文件。
+
 ## 项目管理工作页
 
 打开 `/examples/library.html#admin`。预算和项目数统计所有记录，搜索、筛选及排序作用于列表，CSV 导出当前条件下的全部页。批量模式的全选只选当前页，已选数量跨页累计，退出批量模式清空选择。删除前确认名称和数量。
