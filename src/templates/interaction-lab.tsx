@@ -202,7 +202,6 @@ function CascadeSection() {
           onPointerLeave={closeAll}
         >
           <Button
-            className="min-h-11"
             aria-haspopup="menu"
             aria-expanded={open}
             onClick={() => {
@@ -957,7 +956,7 @@ function OverlaySection() {
           <div className="flex gap-1">
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button variant="outline" size="icon" className="min-h-11 min-w-11" aria-label="复制链接">
+                <Button variant="outline" size="icon" aria-label="复制链接">
                   <Copy />
                 </Button>
               </TooltipTrigger>
@@ -965,7 +964,7 @@ function OverlaySection() {
             </Tooltip>
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button variant="outline" size="icon" className="min-h-11 min-w-11" aria-label="分享">
+                <Button variant="outline" size="icon" aria-label="分享">
                   <Send />
                 </Button>
               </TooltipTrigger>
@@ -974,7 +973,7 @@ function OverlaySection() {
           </div>
 
           <div ref={popRef} className="relative">
-            <Button variant="outline" className="min-h-11" aria-expanded={popOpen} onClick={() => setPopOpen(v => !v)}>
+            <Button variant="outline" aria-expanded={popOpen} onClick={() => setPopOpen(v => !v)}>
               <Info />详情面板
             </Button>
             {popOpen && (
@@ -989,7 +988,7 @@ function OverlaySection() {
           </div>
 
           <div ref={confirmRef} className="relative">
-            <Button variant="outline" className="min-h-11" aria-expanded={confirmOpen} onClick={() => setConfirmOpen(v => !v)} disabled={memberGone}>
+            <Button variant="outline" aria-expanded={confirmOpen} onClick={() => setConfirmOpen(v => !v)} disabled={memberGone}>
               <Users />{memberGone ? "成员已移除" : "移除成员…"}
             </Button>
             {confirmOpen && !memberGone && (
@@ -1006,7 +1005,7 @@ function OverlaySection() {
 
           <Dialog>
             <DialogTrigger asChild>
-              <Button variant="outline" className="min-h-11">对话框</Button>
+              <Button variant="outline">对话框</Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
@@ -1026,7 +1025,7 @@ function OverlaySection() {
           <div className="crease-glass flex min-h-14 items-center gap-3 rounded-xl px-4">
             <FileText className="size-5 shrink-0 text-muted-foreground" />
             <span className="flex-1 text-sm font-medium">季度报告.pdf</span>
-            <Button variant="ghost" size="icon" className="min-h-11 min-w-11" aria-label="删除季度报告" onClick={doDelete}>
+            <Button variant="ghost" size="icon" aria-label="删除季度报告" onClick={doDelete}>
               <Trash2 />
             </Button>
           </div>
@@ -1161,7 +1160,7 @@ function EasingSection() {
       <div className="max-w-3xl space-y-3">
         {easingRoles.map((role, i) => (
           <div key={role.name} className="flex items-center gap-4">
-            <Button variant="outline" className="min-h-11 w-20 shrink-0" onClick={() => run(i)}>
+            <Button variant="outline" className="w-20 shrink-0" onClick={() => run(i)}>
               {role.name}
             </Button>
             <svg viewBox="0 0 44 30" className="hidden h-9 w-14 shrink-0 sm:block" aria-hidden>
@@ -1181,7 +1180,7 @@ function EasingSection() {
           </div>
         ))}
         <div className="flex items-center gap-4 pt-1">
-          <Button className="min-h-11" onClick={() => easingRoles.forEach((_, i) => run(i))}>全部齐跑</Button>
+          <Button onClick={() => easingRoles.forEach((_, i) => run(i))}>全部齐跑</Button>
           <p className="crease-caption">同一距离同时出发：进入先快后稳、离开起步慢、回弹会冲过终点再落回来。默认 ease 全站禁用。</p>
         </div>
       </div>

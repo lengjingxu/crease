@@ -43,7 +43,7 @@ function value(row: Project, f: Field) {
       return row.progress + "%";
     case "status":
       return (
-        <span className="flag">
+        <span className="flag crease-tag">
           {abnormal(row) && <TriangleAlert size={14} aria-hidden />}
           {status(row)}
         </span>
@@ -65,7 +65,13 @@ export function Grid(p: Props) {
     p.edit(row.id);
   }
   function key(e: KeyboardEvent<HTMLTableRowElement>, row: Project) {
-    if (e.nativeEvent.isComposing || e.target instanceof HTMLInputElement || e.altKey || e.ctrlKey || e.metaKey)
+    if (
+      e.nativeEvent.isComposing ||
+      e.target instanceof HTMLInputElement ||
+      e.altKey ||
+      e.ctrlKey ||
+      e.metaKey
+    )
       return;
     const target = e.target as HTMLElement;
     const col = target.closest("td")?.dataset.col ?? "name";
@@ -74,7 +80,8 @@ export function Grid(p: Props) {
         (c) => c.offsetWidth && !c.matches(":disabled"),
       );
       cells[cells.indexOf(target) + (e.key === "ArrowRight" ? 1 : -1)]?.focus();
-    } else if (e.key === "ArrowUp" || e.key === "ArrowDown") p.move(row.id, e.key === "ArrowDown" ? 1 : -1, col);
+    } else if (e.key === "ArrowUp" || e.key === "ArrowDown")
+      p.move(row.id, e.key === "ArrowDown" ? 1 : -1, col);
     else if (e.key === "F2") col === "owner" || p.mobile ? p.more(row) : begin(row);
     else if (e.key === " " && col !== "actions") {
       if (!row.reason) p.select([row.id], !p.selected.has(row.id));
@@ -108,7 +115,11 @@ export function Grid(p: Props) {
           {shown.map((f) => {
             const dir = p.query.sort === f ? p.query.direction : 0;
             return (
-              <TableHead key={f} data-col={f} aria-sort={dir > 0 ? "ascending" : dir < 0 ? "descending" : "none"}>
+              <TableHead
+                key={f}
+                data-col={f}
+                aria-sort={dir > 0 ? "ascending" : dir < 0 ? "descending" : "none"}
+              >
                 <button onClick={() => p.sort(f)}>
                   {columns[f][0]}
                   {dir > 0 ? <ArrowUp size={14} /> : dir < 0 ? <ArrowDown size={14} /> : null}
@@ -204,6 +215,7 @@ export function Grid(p: Props) {
             )}
             <TableCell data-col="actions" onClick={(e) => e.stopPropagation()}>
               <button
+                className="crease-control"
                 data-stop=""
                 tabIndex={-1}
                 disabled={!!row.reason || row.owner === "我"}
@@ -211,7 +223,13 @@ export function Grid(p: Props) {
               >
                 {row.reason ? "已复核" : row.owner === "我" ? "已认领" : "认领"}
               </button>
-              <button data-stop="" tabIndex={-1} aria-label={row.id + " 更多操作"} onClick={() => p.more(row)}>
+              <button
+                className="crease-icon"
+                data-stop=""
+                tabIndex={-1}
+                aria-label={row.id + " 更多操作"}
+                onClick={() => p.more(row)}
+              >
                 <Ellipsis size={16} />
               </button>
             </TableCell>

@@ -71,7 +71,7 @@ function Choice({
 }) {
   return (
     <Select value={value} onValueChange={change}>
-      <SelectTrigger aria-label={label} className="min-h-11 shrink-0 gap-1 px-2 sm:min-w-36 sm:px-4">
+      <SelectTrigger aria-label={label} className="shrink-0 gap-1 px-2 sm:min-w-36 sm:px-4">
         <SelectValue />
       </SelectTrigger>
       <SelectContent position="popper">
@@ -133,12 +133,12 @@ function Projects({ rows, save }: { rows: Project[]; save: (rows: Project[]) => 
     <>
       <div className="flex gap-2 p-3 sm:gap-5 sm:p-5 lg:px-7">
         <label className="relative min-w-0 flex-1">
-          <Search className="absolute top-3.5 left-3 size-4" />
+          <Search className="absolute top-1/2 left-3 -translate-y-1/2 size-4" />
           <Input
             id="project-search"
             aria-label="搜索项目"
             type="search"
-            className="h-11 pl-9"
+            className="pl-9"
             placeholder="搜索项目"
             value={query}
             onChange={(e) => reset({ q: e.target.value })}
@@ -199,7 +199,7 @@ function Projects({ rows, save }: { rows: Project[]; save: (rows: Project[]) => 
                   {amount(r.budget)}
                 </span>
               </span>
-              <span className="record-status">{r.status}</span>
+              <span className="record-status crease-tag">{r.status}</span>
               <ArrowRight className="size-4 shrink-0 md:hidden" />
             </button>
           </li>
@@ -414,7 +414,7 @@ function ProjectForm({ onSave }: { onSave: (project: Project) => void }) {
         <label key={key} className="block text-sm">
           {label}
           <Input
-            className="mt-2 h-11"
+            className="mt-2"
             required
             name={key}
             type={key === "budget" ? "number" : "text"}

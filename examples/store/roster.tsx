@@ -130,13 +130,19 @@ export function Roster() {
           撤销
         </Button>
         <div className="push legend">
-          <span data-shift="早班">早班 08:00–16:00</span>
-          <span data-shift="晚班">晚班 14:00–22:00</span>
-          <span data-shift="休">休</span>
+          <span className="crease-tag" data-shift="早班">
+            早班 08:00–16:00
+          </span>
+          <span className="crease-tag" data-shift="晚班">
+            晚班 14:00–22:00
+          </span>
+          <span className="crease-tag" data-shift="休">
+            休
+          </span>
         </div>
       </div>
       <select
-        className="day-picker"
+        className="day-picker crease-control"
         aria-label="选择排班日期"
         value={day}
         onChange={(e) => select(person, Number(e.target.value))}
@@ -177,6 +183,7 @@ export function Roster() {
                 {grid[i].map((shift, j) => (
                   <td key={j} data-day={day === j}>
                     <button
+                      className="crease-control"
                       id={"cell-" + i + "-" + j}
                       data-shift={shift}
                       aria-pressed={i === person && day === j}
@@ -252,6 +259,7 @@ export function Roster() {
                   <label className="push">
                     <span className="hint">补班候选</span>
                     <select
+                      className="crease-control"
                       aria-label="补班候选"
                       value={current === "休" ? people[person] : ""}
                       onChange={(e) => {
@@ -298,7 +306,7 @@ export function Roster() {
               ))}
               <label className="push">
                 调班对象
-                <select value={other} onChange={(e) => pick(e.target.value)}>
+                <select className="crease-control" value={other} onChange={(e) => pick(e.target.value)}>
                   <option value="">选择店员</option>
                   {candidates.map((name) => (
                     <option key={name} value={name}>

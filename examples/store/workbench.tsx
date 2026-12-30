@@ -132,12 +132,13 @@ export function Workbench({
   const nav = (
     <>
       {library && (
-        <a href="#components" title="返回组件库" aria-label="返回组件库">
+        <a className="crease-icon" href="#components" title="返回组件库" aria-label="返回组件库">
           <Library />
         </a>
       )}
       {scenes.map(({ id, title, icon: Icon }) => (
         <a
+          className="crease-icon"
           key={id}
           href={"#" + id}
           aria-label={title}
@@ -154,7 +155,7 @@ export function Workbench({
   );
   const mobile = (
     <select
-      className="scene-picker"
+      className="scene-picker crease-control"
       aria-label="切换场景"
       value={scene.id}
       onChange={(e) => (location.hash = e.target.value)}
@@ -181,7 +182,7 @@ export function Workbench({
           <b>门店运营</b>
           {mobile}
           <span className="grow" />
-          <button aria-label="切换明暗" onClick={() => setDark(!dark)}>
+          <button className="crease-icon" aria-label="切换明暗" onClick={() => setDark(!dark)}>
             {dark ? <Sun /> : <Moon />}
           </button>
         </header>

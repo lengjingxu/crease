@@ -6,7 +6,7 @@
 
 每次新建或调整前端，包括单个组件、局部交互和移动端适配，开工前主动读取并使用 `impeccable` 主技能和 `emil-design-eng` 补充技能。先梳理任务路径、点击与滚动、成功反馈、失败纠错、撤销及焦点，再定手机、平板、桌面方案和可复测指标。缺少技能时明确告知缺项及影响，不标记为已使用。技能用于设计与检查，不加入产品运行依赖。每次交付附同视口前后图、操作与焦点记录、实测差异及未测项。新项目将[接入模板](design/PROJECT.md)中的规则片段写入自己的开发入口。
 
-工作页默认采用[工作页交互基线](design/INTERACTION.md#工作页交互基线)。先核对数据与下一步，再做装饰。按压即响应，连续处理保留结果、下一条和撤销位置。按[分端验收](design/DENSE-WORKBENCH.md#分端操作验收)和[验收清单](design/ACCEPTANCE.md#工作页交互复测)核对。
+基础组件按[控件尺寸与对齐](#控件尺寸与对齐)接入和验收。工作页默认采用[工作页交互基线](design/INTERACTION.md#工作页交互基线)。先核对数据与下一步，再做装饰。按压即响应，连续处理保留结果、下一条和撤销位置。按[分端验收](design/DENSE-WORKBENCH.md#分端操作验收)和[验收清单](design/ACCEPTANCE.md#工作页交互复测)核对。
 
 ## 接手顺序与当前基线
 
@@ -175,7 +175,7 @@ WorkspaceShell 的冰蓝远光与近层反射单程分别为 22 秒、30 秒，�
 | crease-caption | 12px / 400 / 1.75 | 时间、辅助说明 |
 | crease-eyebrow | 12px / 500 / 1.75 | 短章节引导，0.1em 字距 |
 
-中文标题禁止套用 tracking-tight/tighter 与 leading-none；不要用细字重或降低透明度制造精致感。普通控件 500、标题 550、正文 400；已选中控件及主按钮的 600 字重按「亚克力刻字」规则使用；字重用真实可变字形，主题关闭合成粗体。段落采用严格中文禁则与自然换行，不手工插空格撑开汉字。数值继续使用 tabular-nums，紧字距仅用于纯数字/拉丁展示。中英文之间按语义留正常空格。
+中文标题禁止套用 tracking-tight/tighter 与 leading-none；不要用细字重或降低透明度制造精致感。普通控件 500、标题 550、正文 400；已选中控件的 600 字重按「亚克力刻字」规则使用；字重用真实可变字形，主题关闭合成粗体。段落采用严格中文禁则与自然换行，不手工插空格撑开汉字。数值继续使用 tabular-nums，紧字距仅用于纯数字/拉丁展示。中英文之间按语义留正常空格。
 
 字体随构建自托管，不请求 Google Fonts；常规页面按 unicode-range 加载需要的分片。单文件导出会内嵌完整字体（约增加 6 MB），保证离线预览中文字形一致。组件实验室内有浅色/黑色材质中文样张，可用于后续项目验收。
 
@@ -189,7 +189,21 @@ WorkspaceShell 的冰蓝远光与近层反射单程分别为 22 秒、30 秒，�
 
 桌面用 12 栏或主次区约 1.6:1。不是所有屏幕都维持同样列数：内容开始挤压时折叠为单列。320px 不能有页面级横向滚动；多列对比可在明确的局部容器横向滚动，常用详情入口保持可见。不要依靠 overflow:hidden 掩盖文字溢出。
 
-圆角由 --radius 推导：控件约 8–12px，内容卡 20–28px，主画布 40px。不要所有元素都用同一个超大圆角。金额使用等宽数字，单位与说明必须可读。
+容器圆角由 --radius 推导，内容卡 20–28px，主画布 40px。不要所有元素都用同一个超大圆角。金额使用等宽数字，单位与说明必须可读。
+
+## 控件尺寸与对齐
+
+以 CSS px 量边框盒，含内边距和边框。同一行的交互控件等高、中心线对齐，状态标签在行内居中。主次只通过颜色、填充、描边区分。胶囊仅限有明确用途的特殊控件，如开关滑轨。
+
+| 角色 | 桌面精细指针 | 手机与触控平板 | 圆角 |
+| --- | --- | --- | --- |
+| 普通按钮、主操作、单行输入、下拉触发器 | 高 32 | 高 44，宽至少 44 | 8 |
+| 图标按钮，含关闭和翻页 | 32 × 32 | 44 × 44 | 8 |
+| 非交互状态标签 | 高 22 | 高 24 | 4 |
+
+[唯一主题](src/theme/crease.css)定义 `--control-height`、`--control-radius`、`--tag-height`、`--tag-radius`。宽度 ≤987px 或任一指针为粗指针时使用触控规格。复用 Button、Input、SelectTrigger、Badge。原生单行控件用 `crease-control`，纯图标用 `crease-icon`，静态标签用 `crease-tag`。可点击的状态筛选采用按钮规格。size 变体仅调整横向留白、间距和图标，不改变控件高度与圆角。
+
+复选框、开关、多行输入、整行入口、表头排序区和容器各自保留布局。分开测图形与命中区，不能为凑行数压缩热区。按[工作页交互复测](design/ACCEPTANCE.md#工作页交互复测)的 W6 留证。
 
 ## shadcn 组件约定
 
@@ -210,7 +224,7 @@ WorkspaceShell 的冰蓝远光与近层反射单程分别为 22 秒、30 秒，�
 - 输入框、Textarea、Select 共用一个 2px 红色焦点轮廓，不叠加粗光晕。错误保留 destructive 边框，禁用与悬停不能覆盖错误语义。字段标签与输入保持真实 8px 间距。
 - Tabs 选中项使用清晰文字、微高光、短红标记；键盘焦点另行保留。未选中文字使用 muted-foreground，禁止把文字 opacity 降到难以阅读。
 - 数据表格外层使用 crease-data-table：轻表头、细行分隔，选中行带浅红底与左侧红边。金额列声明 align: "right"，同时作用于列标题、排序按钮及单元格。分页说明当前记录范围。
-- Dialog 内容保持不透明以便阅读，边缘与投影负责层级；背景遮罩做 5px 模糊。关闭按钮至少 44px；弹窗高度不超过视口减 32px，内容超出时内部滚动。关闭后焦点返回打开弹窗的控件；自定义 onCloseAutoFocus 可覆盖这一行为。
+- Dialog 内容保持不透明以便阅读，边缘与投影负责层级；背景遮罩做 5px 模糊。关闭按钮按图标按钮规格；弹窗高度不超过视口减 32px，内容超出时内部滚动。关闭后焦点返回打开弹窗的控件；自定义 onCloseAutoFocus 可覆盖这一行为。
 - 控件反馈限于颜色、阴影、transform，采用短反馈令牌，弹窗退出 120ms。仅精细指针开启悬停位移；减少动态效果时取消位移和过渡。Tooltip 首次悬停等待 350ms，避免移动鼠标时不断闪现。
 
 ## 交互原则
@@ -222,7 +236,7 @@ WorkspaceShell 的冰蓝远光与近层反射单程分别为 22 秒、30 秒，�
 标题与选中状态使用浅刻字：上缘暗切线、下缘反射光，保留不透明字形和原有语义文字色。它是 CSS text-shadow 的视觉模拟，不是真实三维凹槽。
 
 - crease-title 自动带标题刻字；局部标题可添加 crease-engraved-title，短标签可添加 crease-engraved。工具类只改变文字光影，不修改背景、布局或正文颜色。
-- Tabs 选中项、aria-pressed="true" 的 Button 自动添加刻字，字重 600。主按钮与当前导航采用适合红色亚克力的暗红切边；普通标题保持 550。
+- Tabs 选中项、aria-pressed="true" 的 Button 自动添加刻字，字重 600。当前导航采用适合红色亚克力的暗红切边；普通标题保持 550。
 - 白玻璃、全局 dark、局部 crease-ink 分别继承 --crease-etch / --crease-etch-title。刻字类放在材质容器内部，避免在业务页写死白色高光。
 - 控件的光影偏移约 1px，标题最多约 2px；不使用模糊发光、透明文字、粗描边、重复文字图层。正文、说明、未选中控件不叠加刻字。
 - 高对比与强制颜色模式关闭文字阴影，保留原有文字与状态标记。组件实验室的「文字与材质」提供浅色玻璃、黑色亚克力的对照样张。
@@ -245,7 +259,7 @@ npx shadcn@latest add button input dialog
 
 先初始化 shadcn，再复制主题，避免初始化覆盖主题。按目标框架选择 shadcn 配置与 @/ 别名。本仓库使用 radix-ui，新生成的 shadcn 组件以其实际依赖为准，不要为了复制示例改掉已有组件实现。
 
-若生成的 Button default/icon 尺寸不足 44px，分别改为 min-h-11 min-w-11 / size-11；紧凑 sm/xs 只用于非触控的辅助场景，移动端仍应扩大触控区域。
+将生成的组件按[控件尺寸与对齐](#控件尺寸与对齐)映射到主题类，移除旧的固定高度、最小高度和圆角。弹窗关闭、行内编辑及工具栏使用相同规则。不要在业务页重设尺寸。
 
 若生成的 Button destructive variant 写死了 text-white，改为 text-destructive-foreground，并移除 dark:bg-destructive/60；link variant 使用 text-accent-foreground。本仓库的 Button 已完成这两项适配，确保深色错误状态与链接对比度。
 
@@ -283,7 +297,7 @@ export function Overview() {
         <section className="crease-glass rounded-2xl p-6 sm:p-8">
           <h1 className="crease-title">项目概览</h1>
           <p className="crease-body mt-4 text-muted-foreground">让目标、进度与下一步清楚可见。</p>
-          <Button className="mt-6 min-h-11">创建项目</Button>
+          <Button className="mt-6">创建项目</Button>
         </section>
         <aside className="crease-ink rounded-2xl p-6 sm:p-8">
           <h2 className="crease-heading crease-engraved-title">本周目标</h2>

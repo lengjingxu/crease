@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | [crease.css](../src/theme/crease.css) | Tailwind v4、语义色、中文字体、玻璃、黑亚克力、冰蓝光与动效样式 | 构图、首屏信息顺序、响应式重排、触发时机和状态逻辑 |
 | [WorkspaceShell](../src/components/kit/workspace-shell.tsx) | 桌面侧栏、手机菜单、当前项、导航回调、流光控制、视差和入场。内容按 active 重建 | 替换示例品牌与链接，连接路由、历史、页面标题、滚动及焦点恢复。切换栏目会丢失内容子树的局部状态 |
-| [shadcn/ui](../src/components/ui/) 与 [Dialog](../src/components/ui/dialog.tsx) | 控件与键盘语义。弹窗可在关闭时聚焦仍挂载的打开控件 | 可见标签、错误关联、跨路由触发项定位、全部触控热区实测 |
+| [shadcn/ui](../src/components/ui/) 与 [Dialog](../src/components/ui/dialog.tsx) | [统一控件尺寸](../design.md#控件尺寸与对齐)与键盘语义。弹窗可在关闭时聚焦仍挂载的打开控件 | 可见标签、错误关联、跨路由触发项定位、全部触控热区实测 |
 | [DataTable](../src/components/kit/data-table.tsx) | 本地表格每页五条，表内搜索、排序和跨页选择 | 远程数据契约与跨路由恢复 |
 | [项目管理](../src/templates/admin.tsx) 与 [列表详情](../src/components/kit/list-detail.tsx) | 三项摘要、桌面分栏、手机详情、每页四条、跨页定位 | 业务字段、路由适配、查询隐私、账号隔离、远程读写与失败处理 |
 | [反馈组件](../src/components/kit/feedback.tsx) 与 [通知](../src/components/kit/toast.tsx) | 加载、空、错误视图，同步确认回调，Toast 与带动作的通知 | 计时、防重、真实请求、取消、错误重试、撤销与数据一致性 |

@@ -109,6 +109,7 @@ export function Bills() {
       <div className="bar">
         <span>2030年6月　松岸文具　云桥店</span>
         <select
+          className="crease-control"
           aria-label="对账状态"
           value={filter}
           onChange={(e) => {
@@ -286,7 +287,12 @@ export function Bills() {
             <>
               <label>
                 差异原因
-                <select disabled={marked} value={reason} onChange={(e) => describe(e.target.value)}>
+                <select
+                  className="crease-control"
+                  disabled={marked}
+                  value={reason}
+                  onChange={(e) => describe(e.target.value)}
+                >
                   <option>计费单价不一致</option>
                   <option>数量不一致</option>
                   <option>重复计费</option>
@@ -316,7 +322,12 @@ export function Bills() {
             <>
               <label>
                 补录账单
-                <select name="bill" value={candidate} onChange={(e) => choose(e.target.value)}>
+                <select
+                  className="crease-control"
+                  name="bill"
+                  value={candidate}
+                  onChange={(e) => choose(e.target.value)}
+                >
                   <option value="">请选择账单</option>
                   <option value={supplement.id}>S06 · 06-06 包装费 {money(supplement.amount)} 元</option>
                 </select>
