@@ -9,10 +9,21 @@
 | [crease.css](../src/theme/crease.css) | Tailwind v4、语义色、中文字体、玻璃、黑亚克力、冰蓝光与动效样式 | 构图、首屏信息顺序、响应式重排、触发时机和状态逻辑 |
 | [WorkspaceShell](../src/components/kit/workspace-shell.tsx) | 桌面侧栏、手机菜单、当前项、导航回调、流光控制、视差和入场。内容按 active 重建 | 替换示例品牌与链接，连接路由、历史、页面标题、滚动及焦点恢复。切换栏目会丢失内容子树的局部状态 |
 | [shadcn/ui](../src/components/ui/) 与 [Dialog](../src/components/ui/dialog.tsx) | 控件与键盘语义。弹窗可在关闭时聚焦仍挂载的打开控件 | 可见标签、错误关联、跨路由触发项定位、全部触控热区实测 |
-| [DataTable](../src/components/kit/data-table.tsx) 与 [管理模板](../src/templates/admin.tsx) | 表内搜索、排序、每页五条、跨页选择。状态筛选在模板，查询与页码在表内 | 需要恢复时改为受控状态或由业务列表管理。实现远程分页、筛选联动、手机行布局和对比 |
+| [DataTable](../src/components/kit/data-table.tsx) | 本地表格每页五条，表内搜索、排序和跨页选择 | 远程数据契约与跨路由恢复 |
+| [项目管理](../src/templates/admin.tsx) 与 [列表详情](../src/components/kit/list-detail.tsx) | 三项摘要、桌面分栏、手机详情、每页四条、跨页定位 | 业务字段、路由适配、查询隐私、账号隔离、远程读写与失败处理 |
 | [反馈组件](../src/components/kit/feedback.tsx) 与 [通知](../src/components/kit/toast.tsx) | 加载、空、错误视图，同步确认回调，Toast 与带动作的通知 | 计时、防重、真实请求、取消、错误重试、撤销与数据一致性 |
 
-例如，[组件库入口](../examples/library.tsx) 用 hash 切换模板，主动导航会清空模板搜索并滚到顶部。管理模板的指标在手机上先于列表，窄表需横滑才能看到最右侧详情。做查询工作页时，把搜索与首条结果提到指标前，将详情入口与名称放在同一行。
+## 项目管理工作页
+
+打开 `/examples/library.html#admin`。预算和项目数统计所有记录，搜索、筛选及排序作用于列表，CSV 导出当前条件下的全部页。批量模式的全选只选当前页，已选数量跨页累计，退出批量模式清空选择。删除前确认名称和数量。
+
+1. 按下文「资产依赖」接入主题、shadcn 组件和 ToastProvider。对照 [组件库入口](../examples/library.tsx)，工作页给 WorkspaceShell 传 `compact`，保留导航菜单、流光控制和工具栏，跳过整页入场。弹层导航在关闭后切换，避免关闭时抢回已恢复的焦点。
+2. 从 [list-detail.tsx](../src/components/kit/list-detail.tsx) 引入 `SummaryStrip`、`ListDetail` 和 `useListHistory`。摘要传三项 `{label, value}`。列表和详情分别传给 `list` 与 `detail`。宽度达到 768px 时并排显示，窄屏由 `open` 选择当前层。为行按钮提供唯一、稳定的 DOM id，详情标题加 `data-detail-title` 和 `tabIndex={-1}`。
+3. 参照 [管理模板](../src/templates/admin.tsx) 分离 [查询与导出](../src/templates/project-list.ts) 和 [样本](../src/templates/project-data.ts)。数据就绪后挂载列表。项目百分比文本与 Progress 的 value 取同一字段。合成记录的交付日期和节点由样本提供，新项目默认待安排。
+4. 路由采用 `#栏目&字段=值`。在该栏目调用 `const {params, update} = useListHistory("admin")`。用 `params.get("q")` 等读取条件，`update({q, page:"", item:""})` 替换当前条目并清除页码与选中项。桌面选行调用 `update({item:id})`，手机调用 `update({item:id, detail:id}, true)`，先保存来源行再压入详情。站内详情用浏览器后退，直达示例 `#admin&detail=CR-011` 的返回按钮定位到第 3 页。
+5. 对照 [验收清单](ACCEPTANCE.md) 检查跨栏目、前进后退、直达与删除。Node.js 22.6+ 可运行 `node --experimental-strip-types --test tests/admin.test.mjs` 核对本地筛选、页码、进度数据及 CSV。
+
+**状态范围**　公开示例的关键词、状态、排序、页码与项目 ID 写在地址片段。焦点、行偏移、各栏目最近一次列表、勾选和项目增删只保存在当前文档的内存中。刷新后按地址重新查询初始样本。此 hook 面向窗口滚动和同步渲染的列表，依赖浏览器 History API 和可用的 crypto.randomUUID。接入其他路由、嵌套滚动区或虚拟列表时，由业务适配历史条目与渲染时机。敏感查询留在会话内，切换账号或权限时清理快照与选择。
 
 ## 十一个可运行页面
 
@@ -32,7 +43,7 @@
 | #companion | 折光动态形象 | 七种状态、播放/暂停、动作重播、嵌入场景 |
 | #interactions | 交互实验室 | vibedesign.tips 全站 22 个交互逐项以 CREASE 方案实现：按压、级联菜单、ASCII/抖动、同心圆角、拖拽让位、书本卡片、中英混排、Wiki 目录、浮层选择、液态玻璃、缓动曲线、消息气泡、冲击波光晕、删除四式、界面连续性、Toast/通知双通道、加载规则、全息卡片、滚动驱动、选择控件、环形卡片、空状态四级 |
 
-以上业务数据只保存在组件内存中，刷新或离开对应模板会重置。导出为真实 CSV 下载，但项目增删不写入服务器。AI 模板明确使用本地规则演示，无真实模型请求，也不模拟逐字流式生成。
+管理后台在同一文档内跨栏目保留数据。其他业务模板的本地数据在离开或刷新时重置。导出为真实 CSV 下载，但项目增删不写入服务器。AI 模板明确使用本地规则演示，无真实模型请求，也不模拟逐字流式生成。
 
 ## 资产依赖
 
@@ -49,7 +60,7 @@
 
 | 文件 | 导出与主要参数 |
 | --- | --- |
-| kit/workspace-shell.tsx | WorkspaceShell：nav、active、onNavigate、actions、children；桌面侧栏、移动导航、背景流光播放控制与滚动视差 |
+| kit/workspace-shell.tsx | WorkspaceShell：compact（可选紧凑模式）、nav、active、onNavigate、actions、children；桌面侧栏、移动导航、背景流光播放控制与滚动视差 |
 | kit/metric-card.tsx | MetricCard：label、value、unit、change、detail、trend、emphasis；Sparkline 可独立使用 |
 | kit/data-table.tsx | DataTable：rows（唯一 id）、columns、searchText、label、onDelete、state、onRetry；列用 render 定义内容，sortValue 启用排序；align: "right" 对齐数值列 |
 | kit/content-card.tsx | ArticleCard / ImageCard：文章摘要与阅读动作、图片及打开动作；图片失败显示明确状态 |
@@ -57,7 +68,7 @@
 | kit/chat-panel.tsx | ChatPanel：必传 onReply，可选 demo；纯文本安全显示、AbortSignal 取消 |
 | kit/companion.tsx | Companion：state、animated、className；默认不播放动画 |
 | kit/use-reveal.ts | useReveal(containerRef, key)：为容器内 [data-reveal] 元素接入滚动入场（45ms 阶梯、最多 8 档，reduced-motion 直接显示）；WorkspaceShell 已默认接入 |
-| kit/toast.tsx | ToastProvider + useToast：toast(message) 顶部居中状态提示；notify({title, body, actionLabel, onAction}) 右上通知卡堆叠；参数见 INTERACTION.md 016 |
+| kit/toast.tsx | ToastProvider + useToast：toast(message) 默认顶部居中，紧凑工作页在底部显示；notify({title, body, actionLabel, onAction}) 右上通知卡堆叠；参数见 INTERACTION.md 016 |
 
 DataTable 当前为本地五条分页，选择在搜索和分页间保留；删除回调接收选中 ID，实际删除由调用者负责。远程分页应由业务页明确实现服务器契约，不能把本地分页当远程数据接口。ConfirmDialog 的 onConfirm 为同步动作；异步删除应由调用者增加提交中、错误和关闭策略。
 
