@@ -56,11 +56,19 @@ import "@fontsource/outfit/latin-500.css";
 import "@fontsource/syne/latin-600.css";
 import "@/theme/crease.css";
 
-import { Workbench, inStore } from "./store/workbench";
+import { Workbench, inStore, scenes } from "./store/workbench";
 import storeSource from "./store/workbench.tsx?raw";
+const storeKeywords:Record<string,string>={
+ "area-shifts":"区域多店排班 队列 矩阵 调人 补位", "usage-review":"BU 去重 匹配 人员",
+ "store-guide":"缺人 对话 查询", "visit-review":"巡检 照片 补证",
+ "clock-review":"打卡 迟到", "sales-followup":"达成率 差额 商品"
+};
 const pages=[
  {id:"admin",label:"管理后台",icon:<LayoutDashboard className="size-4" />,Component:AdminTemplate,keywords:"项目管理 主从列表 交付计划 亚克力摘要 状态恢复 表格 数据 指标 筛选 分页 导出 项目",source:adminSource},
- {id:"purchase",label:"门店运营",icon:<Files className="size-4" />,Component:Workbench,keywords:"项目台账 采购单录入 费用对账 门店周排班 高密度 工作台",source:storeSource},
+ ...scenes.map(({id,title,icon:Icon})=>({
+   id,label:title,icon:<Icon className="size-4"/>,Component:Workbench,
+   keywords:"门店运营 高密度 工作台 "+id+" "+(storeKeywords[id]??""),source:storeSource
+ })),
  {id:"analytics",label:"数据分析",icon:<BarChart3 className="size-4" />,Component:AnalyticsTemplate,keywords:"增长 访问 转化 图表 报表",source:analyticsSource},
  {id:"tasks",label:"任务协作",icon:<Kanban className="size-4" />,Component:TasksTemplate,keywords:"看板 任务 协作 日程 进度",source:tasksSource},
  {id:"files",label:"文件管理",icon:<FolderOpen className="size-4" />,Component:FilesTemplate,keywords:"文件 上传 导入 下载 预览 资产",source:filesSource},
@@ -72,7 +80,8 @@ const pages=[
  {id:"companion",label:"折光 · 动态形象",icon:<Sparkles className="size-4" />,Component:CompanionLab,keywords:"grokbot 形象 角色 动态 表情 思考 动画",source:companionLabSource},
  {id:"interactions",label:"交互实验室",icon:<MousePointerClick className="size-4" />,Component:InteractionLabTemplate,keywords:"交互 动效 按压 菜单 拖拽 全息 滚动 缓动 删除 动画 实验室",source:interactionLabSource},
 ];
-const sources:Record<string,string>={...Object.fromEntries(pages.map(p=>[p.id,p.source])),"摘要、列表详情与返回":splitSource,"项目查询与导出":projectListSource,"项目样本":projectSource,"工作空间布局":shellSource,"滚动视差":scrollDepthSource,"数据表格":tableSource,"数据卡片":metricSource,"文章与图片卡片":cardSource,"告警与等待":feedbackSource,"AI 对话组件":chatSource,"动态形象组件":companionSource,"动态形象样式":companionCss,"材质光影实验":materialSource,"交互实验室样式":interactionLabCss,"Toast 与通知":toastSource,"滚动入场":revealSource,"对比柱图":barSource,"场景标题":headingSource,"刻度进度环":ringSource,"完整主题":themeSource};
+const templateSource=import.meta.glob("./store/*.{tsx,ts,css,json}",{eager:true,query:"?raw",import:"default"}) as Record<string,string>;
+const sources:Record<string,string>={...templateSource,...Object.fromEntries(pages.map(p=>[p.id,p.source])),"摘要、列表详情与返回":splitSource,"项目查询与导出":projectListSource,"项目样本":projectSource,"工作空间布局":shellSource,"滚动视差":scrollDepthSource,"数据表格":tableSource,"数据卡片":metricSource,"文章与图片卡片":cardSource,"告警与等待":feedbackSource,"AI 对话组件":chatSource,"动态形象组件":companionSource,"动态形象样式":companionCss,"材质光影实验":materialSource,"交互实验室样式":interactionLabCss,"Toast 与通知":toastSource,"滚动入场":revealSource,"对比柱图":barSource,"场景标题":headingSource,"刻度进度环":ringSource,"完整主题":themeSource};
 function Library(){
  const pendingSearch=useRef<string|null>(null);
  const [active,setActive]=useState(()=>routeFromHash("components")),[dark,setDark]=useState(false),[search,setSearch]=useState(false),[query,setQuery]=useState(""),[source,setSource]=useState(false),[sourceKey,setSourceKey]=useState("admin"),[copied,setCopied]=useState(false),[copyError,setCopyError]=useState("");
