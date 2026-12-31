@@ -6,12 +6,17 @@ import { Table } from "@/components/ui/table";
 import { coverage, dates, people, plan, shifts, changeShift, type Shift } from "./data";
 import { Title } from "./title";
 
-type Schedule = { grid: Shift[][]; undo: Shift[][][] };
+import type { ScheduleState } from "./regional";
 const short = (date: string) => date.slice(5).replace("-", "/");
 const days = Array.from("一二三四五六日", (s) => "周" + s);
-export function Roster() {
+export function Roster({ schedule }: { schedule: ScheduleState }) {
   const [week, setWeek] = useState(0);
-  const [plans, save] = useState<Record<number, Schedule>>({});
+  const { plans, save, move } = schedule;
+  const support = week === 0 && move?.store === "Y" ? move : undefined;
+  const statsFor = (g: Shift[][]) =>
+    coverage(
+      support ? [...g, ["休", "休", "休", "休", support.period === "early" ? "早班" : "晚班", "休", "休"]] : g,
+    );
   const [word, find] = useState("");
   const [person, setPerson] = useState(8);
   const [day, setDay] = useState(4);
@@ -20,7 +25,7 @@ export function Roster() {
   const [editing, open] = useState(false);
   const root = useRef<HTMLElement>(null);
   const { grid, undo } = plans[week] ?? { grid: plan(week), undo: [] };
-  const stats = coverage(grid);
+  const stats = statsFor(grid);
   const range = dates(week);
   const current = grid[person][day];
   const gap = stats[day].gaps;
@@ -55,9 +60,9 @@ export function Roster() {
           ? (current === "休" && shift === needed ? " 已补" : " 已改为") + shift
           : " 与" + people[swap] + " 已调班") +
         " · 缺 " +
-        coverage(next)[day].gap,
+        statsFor(next)[day].gap,
       undo: () => {
-        save((prev) => ({ ...prev, [week]: { grid, undo } }));
+        save({ ...plans, [week]: { grid, undo } });
         setDay(day);
         setPerson(person);
         find(word);
@@ -107,7 +112,7 @@ export function Roster() {
         </div>
       </Title>
       <div className="bar">
-        <strong>云桥店</strong>
+        <strong>云桥店{support && " · 周五借入店员" + support.person}</strong>
         <Input
           type="search"
           placeholder="搜索店员"

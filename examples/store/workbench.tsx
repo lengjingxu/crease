@@ -1,29 +1,63 @@
 import { Activity, useEffect, useRef, useState, type ReactNode } from "react";
-import { CalendarDays, TableProperties, Library, Moon, ReceiptText, ShoppingCart, Sun } from "lucide-react";
+import {
+  CalendarDays,
+  TableProperties,
+  Library,
+  Moon,
+  ReceiptText,
+  ShoppingCart,
+  Sun,
+  Network,
+  Clock,
+  Camera,
+  ChartColumn,
+  Users,
+  MessagesSquare,
+} from "lucide-react";
 import { routeFromHash } from "@/lib/hash-route";
 import { Ledger } from "../ledger/main";
 import { Purchase } from "./purchase";
 import { Bills } from "./bills";
 import { Roster } from "./roster";
+import { StoreContext, type StoreAdapter } from "./shared";
+import { AreaShifts, StoreGuide, useSchedule } from "./regional";
+import { ClockReview, VisitReview } from "./reviews";
+import { SalesFollowup, UsageReview } from "./tracking";
+import sample from "./sample.json";
 import "./store.css";
+import "./operations.css";
 
-const scenes = [
+export const scenes = [
   { id: "ledger", title: "项目台账", icon: TableProperties },
   { id: "purchase", title: "采购单录入", icon: ShoppingCart },
   { id: "bills", title: "费用对账", icon: ReceiptText },
   { id: "roster", title: "门店周排班", icon: CalendarDays },
+  { id: "area-shifts", title: "区域调班", icon: Network },
+  { id: "clock-review", title: "考勤异常核查", icon: Clock },
+  { id: "visit-review", title: "巡店整改复查", icon: Camera },
+  { id: "sales-followup", title: "销售目标跟进", icon: ChartColumn },
+  { id: "usage-review", title: "爱门店月度用量确认", icon: Users },
+  { id: "store-guide", title: "督导助手", icon: MessagesSquare },
 ];
 export const inStore = (id: string) => scenes.some((s) => s.id === id) || /^P-\d+$/.test(id);
-const current = () => routeFromHash(document.body.dataset.start ?? "ledger");
+
 export type ShellProps = { nav: ReactNode; mobile: ReactNode; dark: boolean; setDark: (v: boolean) => void };
 
-export function Workbench({
+type Options = { start?: string; library?: boolean; initialDark?: boolean; adapter?: StoreAdapter };
+export function Workbench({ adapter = { data: sample }, ...props }: Options) {
+  return (
+    <StoreContext.Provider value={adapter}>
+      <Store {...props} />
+    </StoreContext.Provider>
+  );
+}
+function Store({
+  start = document.body.dataset.start ?? "ledger",
   library = false,
   initialDark = false,
-}: {
-  library?: boolean;
-  initialDark?: boolean;
-}) {
+}: Options) {
+  const current = () => routeFromHash(start);
+  const schedule = useSchedule();
   const lastFocus = useRef(new Map<string, HTMLElement>());
   const [hash, setHash] = useState(current);
   const [dark, setDark] = useState(initialDark);
@@ -35,15 +69,13 @@ export function Workbench({
     }
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
-  }, []);
+  }, [start]);
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
   }, [dark]);
   useEffect(() => {
     if (!ledger) document.title = scene.title + " · CREASE";
-    const title = Array.from(document.querySelectorAll<HTMLElement>(".ledger h1")).find(
-      (el) => el.offsetWidth,
-    );
+    const title = Array.from(document.querySelectorAll<HTMLElement>(".ledger h1")).find((el) => el.offsetWidth);
     const saved = lastFocus.current.get(scene.id);
     if (saved?.offsetWidth && !saved.matches(":disabled")) saved.focus({ preventScroll: true });
     else if (!document.querySelector(".review h2")?.clientWidth)
@@ -162,7 +194,7 @@ export function Workbench({
     >
       {scenes.map((s) => (
         <option key={s.id} value={s.id}>
-          {s.title}
+          {s.id === "usage-review" ? "月度用量确认" : s.title}
         </option>
       ))}
       {library && <option value="components">返回组件库</option>}
@@ -186,15 +218,21 @@ export function Workbench({
             {dark ? <Sun /> : <Moon />}
           </button>
         </header>
-        <Activity mode={scene.id === "purchase" ? "visible" : "hidden"}>
-          <Purchase />
-        </Activity>
-        <Activity mode={scene.id === "bills" ? "visible" : "hidden"}>
-          <Bills />
-        </Activity>
-        <Activity mode={scene.id === "roster" ? "visible" : "hidden"}>
-          <Roster />
-        </Activity>
+        {Object.entries({
+          purchase: <Purchase />,
+          bills: <Bills />,
+          roster: <Roster schedule={schedule} />,
+          "area-shifts": <AreaShifts schedule={schedule} />,
+          "clock-review": <ClockReview />,
+          "visit-review": <VisitReview />,
+          "sales-followup": <SalesFollowup />,
+          "usage-review": <UsageReview />,
+          "store-guide": <StoreGuide schedule={schedule} />,
+        }).map(([id, view]) => (
+          <Activity key={id} mode={scene.id === id ? "visible" : "hidden"}>
+            {view}
+          </Activity>
+        ))}
       </div>
     </>
   );

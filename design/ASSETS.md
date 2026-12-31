@@ -17,7 +17,7 @@
 
 ## 门店运营工作台
 
-[工作台](../examples/store/workbench.tsx) 复用台账工作区和唯一主题。组件库从 `/examples/library.html#purchase` 进入，独立入口为 [store.html](../examples/store.html)。React Activity 保留场景组件状态，浏览器历史记录场景入口，已隐藏场景的副作用暂停。导出命令 `npm run export:store` 单独写入 `output/store/`。
+[工作台](../examples/store/workbench.tsx) 复用台账工作区和唯一主题。[门店模板目录与接入示例](STORE.md)列出十个入口、共享状态和动作接口。组件库从 `/examples/library.html#area-shifts` 进入矩阵，原 `#purchase` 仍直达采购，独立入口为 [store.html](../examples/store.html)。React Activity 保留场景组件状态，浏览器历史记录场景入口，已隐藏场景的副作用暂停。导出命令 `npm run export:store` 单独写入 `output/store/`。
 
 | 示例 | 本地实现 | 接入业务时补齐 |
 | --- | --- | --- |

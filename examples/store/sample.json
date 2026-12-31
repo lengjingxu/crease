@@ -1,0 +1,61 @@
+{
+  "version": "yunwan-20300620-1800-v1",
+  "asOf": "2030-06-20T18:00:00+08:00",
+  "timeZone": "Asia/Shanghai",
+  "region": "云湾区",
+  "stores": {"Y":"云桥店","S":"松岸店","X":"星港店","L":"林湾店"},
+  "projects": {"D":"夏日陈列","E":"早班保障"},
+  "shifts": {"early":["08:00","16:00"],"late":["14:00","22:00"]},
+  "transfer": {
+    "date":"2030-06-21","project":"E","target":"Y","shift":"early",
+    "coverage":[
+      {"store":"Y","early":{"assigned":5,"need":6},"late":{"assigned":5,"need":5}},
+      {"store":"S","early":{"assigned":6,"need":5},"late":{"assigned":5,"need":5}},
+      {"store":"X","early":{"assigned":4,"need":5},"late":{"assigned":5,"need":5}},
+      {"store":"L","early":{"assigned":5,"need":5},"late":{"assigned":5,"need":5}}
+    ],
+    "candidates":[
+      {"person":"21","store":"S","assignedShift":"early","expected":"可调"},
+      {"person":"22","store":"S","assignedShift":"late","expected":"14:00–16:00 冲突"},
+      {"person":"31","store":"L","assignedShift":"early","expected":"调出后缺 1 人"}
+    ]
+  },
+  "attendance": {
+    "date":"2030-06-19","store":"Y","shift":"early",
+    "cases":[
+      {"person":"01","in":"08:00","out":null,"status":"待核查","handover":"16:00","verified":true,"draftOut":"16:00","draftNote":"依据交接记录补录下班卡"},
+      {"person":"11","in":"08:12","out":"16:00","status":"待说明"},
+      {"person":"13","in":null,"out":"16:00","status":"待说明"}
+    ]
+  },
+  "inspection":[
+    {"id":"Q1","store":"Y","project":"D","issue":"通道堆物","criterion":"主通道无堆物","owner":"01","due":"2030-06-20T18:00:00+08:00","submitted":"2030-06-20T16:30:00+08:00","before":"Q1-前-纸箱3个","after":"Q1-后-纸箱0个","status":"待复查","returnNote":""},
+    {"id":"Q2","store":"L","project":"D","issue":"价签缺失","criterion":"商品价签齐全","owner":"31","due":"2030-06-21T18:00:00+08:00","submitted":"2030-06-20T17:30:00+08:00","before":"Q2-前-缺价签","after":null,"status":"待复查","returnNote":""}
+  ],
+  "sales":{
+    "period":"2030-06","project":"D","currency":"CNY","unit":"元","selected":"Y",
+    "totals":[
+      {"store":"Y","target":30000,"actual":24000},
+      {"store":"S","target":25000,"actual":27000},
+      {"store":"X","target":25000,"actual":22000},
+      {"store":"L","target":20000,"actual":20000}
+    ],
+    "products":[
+      {"store":"Y","code":"A01","name":"中性笔","target":12000,"actual":7200},
+      {"store":"Y","code":"A05","name":"笔记本","target":10000,"actual":9000},
+      {"store":"Y","code":"A08","name":"订书机","target":8000,"actual":7800},
+      {"store":"S","code":"A01","name":"中性笔","target":25000,"actual":27000},
+      {"store":"X","code":"A05","name":"笔记本","target":25000,"actual":22000},
+      {"store":"L","code":"A08","name":"订书机","target":20000,"actual":20000}
+    ],
+    "draft":{"store":"Y","code":"A01","owner":"01","due":"2030-06-21T18:00:00+08:00","note":"核对货架库存并补货"}
+  },
+  "usage":{
+    "bu":"文具 BU","period":"2030-06","scope":["01","11","13","21","22","31"],
+    "features":[
+      {"project":"D","feature":"巡店","matched":["01","11","13","21"],"confirmed":["01","11","13","21"]},
+      {"project":"E","feature":"排班","matched":["13","21","22"],"confirmed":["13","21"]}
+    ]
+  },
+  "assistant":{"question":"明早哪些门店缺人","source":"区域排班","sourceVersion":"yunwan-20300620-1800-v1","businessDate":"2030-06-21","shift":"early","stores":["Y","S","X","L"],"result":["Y","X"],"preview":{"target":"Y","person":"21"},"input":""}
+}
